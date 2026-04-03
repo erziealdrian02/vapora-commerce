@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VAPORIX — Premium Vape Store</title>
+    <meta name="description" content="Discover premium vape devices, pods, mods, and accessories at VAPORIX.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark': '#070C1A',
+                        'surface': '#0C1430',
+                        'border': '#17224A',
+                        'primary': '#7C3AED',
+                        'primary-hover': '#9A5BFF',
+                        'accent': '#22D3EE',
+                        'text-primary': '#E9EEFF',
+                        'text-secondary': '#AAB3D6',
+                    },
+                    fontFamily: { 'inter': ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #070C1A; }
+        .scroll-slider {
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        .scroll-slider::-webkit-scrollbar { display: none; }
+        .scroll-slider > * { scroll-snap-align: start; flex-shrink: 0; }
+    </style>
+</head>
+<body class="text-text-primary min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-50 bg-dark/80 backdrop-blur-md border-b border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex items-center justify-between h-16">
+                <a href="index.html" class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 bg-primary rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    </div>
+                    <span class="text-lg font-bold text-text-primary tracking-tight">VAPORIX</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-text-primary text-sm font-medium">Home</a>
+                    <a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Shop</a>
+                    <a href="about.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">About</a>
+                    <a href="contact.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Contact</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="cart.html" class="relative group">
+                        <svg class="w-5 h-5 text-text-secondary group-hover:text-text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
+                        <span class="cart-count absolute -top-2 -right-2 bg-primary text-white text-xs font-bold w-5 h-5 rounded-full items-center justify-center hidden">0</span>
+                    </a>
+                    <button onclick="toggleMobileMenu()" class="md:hidden text-text-secondary hover:text-text-primary">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div id="mobile-menu" class="hidden md:hidden pb-4 border-t border-border mt-2 pt-4">
+                <div class="flex flex-col gap-3">
+                    <a href="index.html" class="text-text-primary text-sm font-medium">Home</a>
+                    <a href="shop.html" class="text-text-secondary text-sm">Shop</a>
+                    <a href="about.html" class="text-text-secondary text-sm">About</a>
+                    <a href="contact.html" class="text-text-secondary text-sm">Contact</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Slider -->
+    <section class="pt-28 pb-12 lg:pt-36 lg:pb-16 overflow-hidden">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="scroll-slider flex gap-6 pb-6">
+                
+                <!-- Slide 1 -->
+                <div class="w-full flex-shrink-0 bg-surface border border-border rounded-3xl overflow-hidden shadow-2xl relative">
+                    <div class="grid lg:grid-cols-2 lg:h-[450px] items-center">
+                        <div class="p-8 lg:p-14 z-10">
+                            <div class="inline-flex items-center gap-2 bg-primary/10 text-primary text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full mb-5">
+                                <span class="w-1.5 h-1.5 bg-primary rounded-full animate-pulse"></span>
+                                The Future of Vaping
+                            </div>
+                            <h1 class="text-4xl sm:text-5xl lg:text-5xl font-extrabold text-text-primary leading-[1.1] mb-4 tracking-tight">
+                                Elevate Your<br>
+                                <span class="text-primary">Vaping Experience</span>
+                            </h1>
+                            <p class="text-text-secondary text-sm md:text-base leading-relaxed mb-8 max-w-sm">
+                                Cutting-edge vape technology crafted for performance enthusiasts. Premium devices, exceptional flavor.
+                            </p>
+                            <div class="flex flex-wrap gap-4">
+                                <a href="shop.html" class="bg-primary text-white text-sm font-semibold px-7 py-3 rounded-xl hover:bg-primary-hover transition-all duration-200">
+                                    Shop Now
+                                </a>
+                                <div class="flex items-center gap-6 ml-4">
+                                    <div class="text-center">
+                                        <div class="text-lg font-bold text-text-primary">50K+</div>
+                                        <div class="text-text-secondary text-[10px] uppercase">Vapers</div>
+                                    </div>
+                                    <div class="w-px h-8 bg-border"></div>
+                                    <div class="text-center">
+                                        <div class="text-lg font-bold text-text-primary">4.9★</div>
+                                        <div class="text-text-secondary text-[10px] uppercase">Rating</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="h-64 lg:h-full relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-r from-surface via-surface/80 to-transparent z-10 hidden lg:block"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/80 to-transparent z-10 lg:hidden"></div>
+                            <img src="img/hero.png" alt="Premium Vape Device" class="w-full h-full object-cover object-center lg:object-right mix-blend-lighten">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="w-full flex-shrink-0 bg-surface border border-border rounded-3xl overflow-hidden shadow-2xl relative">
+                    <div class="grid lg:grid-cols-2 lg:h-[450px] items-center">
+                        <div class="p-8 lg:p-14 z-10">
+                            <div class="inline-flex items-center gap-2 bg-accent/10 text-accent text-[11px] font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full mb-5">
+                                <span class="w-1.5 h-1.5 bg-accent rounded-full animate-pulse"></span>
+                                New Arrival
+                            </div>
+                            <h1 class="text-4xl sm:text-5xl lg:text-5xl font-extrabold text-text-primary leading-[1.1] mb-4 tracking-tight">
+                                Meet The<br>
+                                <span class="text-accent">Aurora Pro</span>
+                            </h1>
+                            <p class="text-text-secondary text-sm md:text-base leading-relaxed mb-8 max-w-sm">
+                                Discover the next generation of pod systems. Unmatched battery life and absolute purity of flavor in a sleek design.
+                            </p>
+                            <div class="flex flex-wrap gap-4">
+                                <a href="product.html?id=1" class="bg-surface border border-border text-text-primary text-sm font-semibold px-7 py-3 rounded-xl hover:border-accent hover:text-accent transition-all duration-200">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                        <div class="h-64 lg:h-full relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-r from-surface via-surface/80 to-transparent z-10 hidden lg:block"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/80 to-transparent z-10 lg:hidden"></div>
+                            <img src="img/hero-2.png" alt="Aurora Pro Device" class="w-full h-full object-cover object-center lg:object-center mix-blend-lighten">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Slide Indicators -->
+            <div class="flex justify-center gap-2 mt-4 hidden sm:flex">
+                <div class="w-6 h-1.5 bg-primary rounded-full"></div>
+                <div class="w-2 h-1.5 bg-border rounded-full"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="py-20 border-t border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex items-end justify-between mb-10">
+                <div>
+                    <p class="text-primary text-sm font-medium uppercase tracking-widest mb-2">Our Collection</p>
+                    <h2 class="text-2xl font-bold text-text-primary">Featured Products</h2>
+                </div>
+                <a href="shop.html" class="text-text-secondary text-sm hover:text-primary transition-colors flex items-center gap-1">
+                    View All <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto pl-6">
+            <div id="featured-products" class="scroll-slider flex gap-5 pb-4 pr-6"></div>
+        </div>
+    </section>
+
+    <!-- Promo Banners -->
+    <section class="py-20 border-t border-border overflow-hidden">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="scroll-slider flex gap-6 pb-4">
+                
+                <!-- Promo 1 -->
+                <div class="w-full sm:w-[85%] md:w-[75%] lg:w-[48%] flex-shrink-0 bg-surface border border-border rounded-2xl p-8 flex flex-col sm:flex-row items-center gap-6 relative overflow-hidden group hover:border-primary/40 transition-colors duration-300">
+                    <div class="flex-1 relative z-10">
+                        <span class="inline-block text-accent text-[11px] font-semibold uppercase tracking-wider mb-2">Limited Time Offer</span>
+                        <h2 class="text-2xl md:text-3xl font-bold text-text-primary mb-2">
+                            <span class="text-accent">30% OFF</span> Box Mods
+                        </h2>
+                        <p class="text-text-secondary mb-5 text-xs sm:text-sm leading-relaxed max-w-[200px]">
+                            Upgrade your setup. Use code <span class="text-text-primary font-mono font-semibold bg-dark px-1.5 py-0.5 rounded border border-border">CYBER30</span>
+                        </p>
+                        <a href="shop.html" class="inline-block bg-primary text-white text-xs font-semibold px-5 py-2.5 rounded-lg hover:bg-primary-hover transition-colors duration-200">
+                            Shop Sale
+                        </a>
+                    </div>
+                    <div class="w-32 sm:w-40 relative z-10 group-hover:scale-105 transition-transform duration-500">
+                        <img src="img/product-boxmod.png" alt="Box Mod Promo" class="drop-shadow-2xl">
+                    </div>
+                    <!-- Glow -->
+                    <div class="absolute -right-16 -bottom-16 w-48 h-48 bg-accent/5 rounded-full blur-3xl"></div>
+                </div>
+
+                <!-- Promo 2 -->
+                <div class="w-full sm:w-[85%] md:w-[75%] lg:w-[48%] flex-shrink-0 bg-surface border border-border rounded-2xl p-8 flex flex-col sm:flex-row items-center gap-6 relative overflow-hidden group hover:border-primary/40 transition-colors duration-300">
+                    <div class="flex-1 relative z-10">
+                        <span class="inline-block text-primary text-[11px] font-semibold uppercase tracking-wider mb-2">Starter Bundles</span>
+                        <h2 class="text-2xl md:text-3xl font-bold text-text-primary mb-2">
+                            Bundle & <span class="text-primary">Save 20%</span>
+                        </h2>
+                        <p class="text-text-secondary mb-5 text-xs sm:text-sm leading-relaxed max-w-[200px]">
+                            Get a complete pod system bundle including your choice of 3 premium e-liquids.
+                        </p>
+                        <a href="shop.html" class="inline-block bg-primary text-white text-xs font-semibold px-5 py-2.5 rounded-lg hover:bg-primary-hover transition-colors duration-200">
+                            Shop Bundles
+                        </a>
+                    </div>
+                    <div class="w-32 sm:w-40 relative z-10 group-hover:scale-105 transition-transform duration-500">
+                        <img src="img/product-pod.png" alt="Starter Kit Promo" class="drop-shadow-2xl">
+                    </div>
+                    <!-- Glow -->
+                    <div class="absolute -right-16 -bottom-16 w-48 h-48 bg-primary/5 rounded-full blur-3xl"></div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="py-20 border-t border-border">
+        <div class="max-w-6xl mx-auto px-6 mb-8">
+            <p class="text-primary text-sm font-medium uppercase tracking-widest mb-2">Why Vaporix</p>
+            <h2 class="text-2xl font-bold text-text-primary">Why Choose Us</h2>
+        </div>
+        <div class="max-w-6xl mx-auto pl-6">
+            <div class="scroll-slider flex gap-5 pb-4 pr-6">
+                <div class="bg-surface border border-border rounded-2xl p-6 w-64 min-w-[256px] hover:border-primary/30 transition-colors">
+                    <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-text-primary font-semibold text-sm mb-1.5">100% Authentic</h3>
+                    <p class="text-text-secondary text-xs leading-relaxed">Sourced directly from authorized manufacturers.</p>
+                </div>
+                <div class="bg-surface border border-border rounded-2xl p-6 w-64 min-w-[256px] hover:border-primary/30 transition-colors">
+                    <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <h3 class="text-text-primary font-semibold text-sm mb-1.5">Fast Shipping</h3>
+                    <p class="text-text-secondary text-xs leading-relaxed">Same-day dispatch on orders before 2 PM.</p>
+                </div>
+                <div class="bg-surface border border-border rounded-2xl p-6 w-64 min-w-[256px] hover:border-primary/30 transition-colors">
+                    <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-text-primary font-semibold text-sm mb-1.5">Best Price</h3>
+                    <p class="text-text-secondary text-xs leading-relaxed">Competitive pricing with regular deals.</p>
+                </div>
+                <div class="bg-surface border border-border rounded-2xl p-6 w-64 min-w-[256px] hover:border-primary/30 transition-colors">
+                    <div class="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <h3 class="text-text-primary font-semibold text-sm mb-1.5">24/7 Support</h3>
+                    <p class="text-text-secondary text-xs leading-relaxed">Expert advice available around the clock.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="py-24 border-t border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="bg-surface border border-border rounded-2xl p-10 md:p-14 text-center">
+                <h2 class="text-2xl md:text-3xl font-bold text-text-primary mb-3">Stay in the Loop</h2>
+                <p class="text-text-secondary mb-8 max-w-md mx-auto">Subscribe for exclusive deals, new product launches, and vaping tips.</p>
+                <div class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+                    <input type="email" placeholder="Enter your email" class="flex-1 bg-dark border border-border rounded-xl px-4 py-3 text-text-primary text-sm placeholder-text-secondary focus:outline-none focus:border-primary transition-colors">
+                    <button class="bg-primary text-white font-semibold px-6 py-3 rounded-xl hover:bg-primary-hover transition-colors duration-200 whitespace-nowrap text-sm">Subscribe</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-border">
+        <div class="max-w-6xl mx-auto px-6 py-16">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div>
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <div class="w-7 h-7 bg-primary rounded-lg flex items-center justify-center">
+                            <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                        </div>
+                        <span class="text-lg font-bold text-text-primary">VAPORIX</span>
+                    </div>
+                    <p class="text-text-secondary text-sm leading-relaxed">Premium devices and accessories for discerning vapers.</p>
+                </div>
+                <div>
+                    <h4 class="text-text-primary font-semibold text-sm mb-4">Quick Links</h4>
+                    <ul class="space-y-2.5">
+                        <li><a href="index.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Home</a></li>
+                        <li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Shop</a></li>
+                        <li><a href="about.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">About Us</a></li>
+                        <li><a href="contact.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-text-primary font-semibold text-sm mb-4">Categories</h4>
+                    <ul class="space-y-2.5">
+                        <li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Pod Systems</a></li>
+                        <li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Box Mods</a></li>
+                        <li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Disposables</a></li>
+                        <li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Accessories</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-text-primary font-semibold text-sm mb-4">Contact</h4>
+                    <ul class="space-y-2.5">
+                        <li class="text-text-secondary text-sm">hello@vaporix.com</li>
+                        <li class="text-text-secondary text-sm">+1 (555) 123-4567</li>
+                        <li class="text-text-secondary text-sm">Neo Tokyo District, Block 7</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-border mt-12 pt-8">
+                <p class="text-text-secondary text-sm">© 2026 VAPORIX. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('featured-products').innerHTML = products.map(p => createCompactCard(p)).join('');
+    </script>
+</body>
+</html>

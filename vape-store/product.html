@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Detail — VAPORIX</title>
+    <meta name="description" content="View product details at VAPORIX.">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{'dark':'#070C1A','surface':'#0C1430','border':'#17224A','primary':'#7C3AED','primary-hover':'#9A5BFF','accent':'#22D3EE','text-primary':'#E9EEFF','text-secondary':'#AAB3D6'},fontFamily:{'inter':['Inter','sans-serif']}}}}</script>
+    <style>*{font-family:'Inter',sans-serif}body{background:#070C1A}</style>
+</head>
+<body class="text-text-primary min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-50 bg-dark/80 backdrop-blur-md border-b border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex items-center justify-between h-16">
+                <a href="index.html" class="flex items-center gap-2.5"><div class="w-7 h-7 bg-primary rounded-lg flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div><span class="text-lg font-bold text-text-primary tracking-tight">VAPORIX</span></a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Home</a>
+                    <a href="shop.html" class="text-text-primary text-sm font-medium">Shop</a>
+                    <a href="about.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">About</a>
+                    <a href="contact.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Contact</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="cart.html" class="relative group"><svg class="w-5 h-5 text-text-secondary group-hover:text-text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg><span class="cart-count absolute -top-2 -right-2 bg-primary text-white text-xs font-bold w-5 h-5 rounded-full items-center justify-center hidden">0</span></a>
+                    <button onclick="toggleMobileMenu()" class="md:hidden text-text-secondary"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+                </div>
+            </div>
+            <div id="mobile-menu" class="hidden md:hidden pb-4 border-t border-border mt-2 pt-4"><div class="flex flex-col gap-3"><a href="index.html" class="text-text-secondary text-sm">Home</a><a href="shop.html" class="text-text-primary text-sm font-medium">Shop</a><a href="about.html" class="text-text-secondary text-sm">About</a><a href="contact.html" class="text-text-secondary text-sm">Contact</a></div></div>
+        </div>
+    </nav>
+
+    <!-- Product Detail -->
+    <section class="pt-28 pb-20">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex items-center gap-2 text-sm text-text-secondary mb-10">
+                <a href="index.html" class="hover:text-text-primary transition-colors">Home</a>
+                <span class="text-border">/</span>
+                <a href="shop.html" class="hover:text-text-primary transition-colors">Shop</a>
+                <span class="text-border">/</span>
+                <span id="breadcrumb-name" class="text-text-primary">Product</span>
+            </div>
+            <div id="product-detail" class="grid lg:grid-cols-2 gap-14"></div>
+        </div>
+    </section>
+
+    <!-- Related Products -->
+    <section class="pb-24 border-t border-border pt-20">
+        <div class="max-w-6xl mx-auto px-6">
+            <h2 class="text-2xl font-bold text-text-primary mb-10">You Might Also Like</h2>
+            <div id="related-products" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-7"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-border">
+        <div class="max-w-6xl mx-auto px-6 py-16">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div><div class="flex items-center gap-2.5 mb-4"><div class="w-7 h-7 bg-primary rounded-lg flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div><span class="text-lg font-bold text-text-primary">VAPORIX</span></div><p class="text-text-secondary text-sm">Premium devices for discerning vapers.</p></div>
+                <div><h4 class="text-text-primary font-semibold text-sm mb-4">Quick Links</h4><ul class="space-y-2.5"><li><a href="index.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Home</a></li><li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Shop</a></li><li><a href="about.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">About</a></li><li><a href="contact.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Contact</a></li></ul></div>
+                <div><h4 class="text-text-primary font-semibold text-sm mb-4">Categories</h4><ul class="space-y-2.5"><li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Pod Systems</a></li><li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Box Mods</a></li><li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Disposables</a></li></ul></div>
+                <div><h4 class="text-text-primary font-semibold text-sm mb-4">Contact</h4><ul class="space-y-2.5"><li class="text-text-secondary text-sm">hello@vaporix.com</li><li class="text-text-secondary text-sm">+1 (555) 123-4567</li></ul></div>
+            </div>
+            <div class="border-t border-border mt-12 pt-8"><p class="text-text-secondary text-sm">© 2026 VAPORIX. All rights reserved.</p></div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        const productId = parseInt(getUrlParam('id')) || 1;
+        const product = products.find(p => p.id === productId) || products[0];
+        let quantity = 1;
+
+        document.getElementById('breadcrumb-name').textContent = product.name;
+        document.title = `${product.name} — VAPORIX`;
+
+        const priceHTML = product.originalPrice
+            ? `<span class="text-3xl font-bold text-text-primary">$${product.price.toFixed(2)}</span>
+               <span class="text-text-secondary line-through text-base ml-3">$${product.originalPrice.toFixed(2)}</span>
+               <span class="bg-primary/15 text-primary text-xs font-medium px-2 py-1 rounded-lg ml-3">-${Math.round((1-product.price/product.originalPrice)*100)}%</span>`
+            : `<span class="text-3xl font-bold text-text-primary">$${product.price.toFixed(2)}</span>`;
+
+        const specsHTML = product.specs.map(s =>
+            `<li class="flex items-center gap-3 text-text-secondary text-sm py-1">
+                <svg class="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>${s}
+            </li>`
+        ).join('');
+
+        document.getElementById('product-detail').innerHTML = `
+            <div class="space-y-4">
+                <div class="bg-surface border border-border rounded-2xl overflow-hidden relative">
+                    ${product.badge ? `<span class="absolute top-4 left-4 bg-primary text-white text-xs font-medium px-3 py-1 rounded-lg z-10">${product.badge}</span>` : ''}
+                    <img id="main-image" src="${product.image}" alt="${product.name}" class="w-full h-80 lg:h-[480px] object-cover">
+                </div>
+                <div class="grid grid-cols-4 gap-3">
+                    ${[0,1,2,3].map(i => `
+                        <button onclick="document.getElementById('main-image').style.filter='hue-rotate(${i*40}deg)'" class="bg-surface border ${i===0?'border-primary':'border-border'} rounded-xl overflow-hidden hover:border-primary/50 transition-colors">
+                            <img src="${product.image}" alt="View ${i+1}" class="w-full h-20 object-cover" style="filter:hue-rotate(${i*40}deg)">
+                        </button>
+                    `).join('')}
+                </div>
+            </div>
+            <div class="lg:py-2">
+                <span class="text-text-secondary text-xs uppercase tracking-widest">${product.category}</span>
+                <h1 class="text-3xl lg:text-4xl font-bold text-text-primary mt-2 mb-5 tracking-tight">${product.name}</h1>
+                <div class="flex items-center gap-2 mb-6">
+                    ${generateStars(product.rating)}
+                    <span class="text-text-secondary text-sm ml-1">${product.rating} · ${product.reviews} reviews</span>
+                </div>
+                <div class="mb-8">${priceHTML}</div>
+                <p class="text-text-secondary leading-relaxed mb-8">${product.description}</p>
+                <div class="bg-surface border border-border rounded-xl p-6 mb-8">
+                    <h3 class="text-text-primary font-semibold text-sm mb-4">Specifications</h3>
+                    <ul class="space-y-1">${specsHTML}</ul>
+                </div>
+                <div class="flex items-center gap-5 mb-8">
+                    <span class="text-text-primary text-sm font-medium">Quantity</span>
+                    <div class="flex items-center border border-border rounded-lg overflow-hidden">
+                        <button onclick="changeQty(-1)" class="px-4 py-2.5 text-text-secondary hover:text-text-primary hover:bg-surface transition-colors text-sm">−</button>
+                        <span id="qty-display" class="px-5 py-2.5 text-text-primary font-semibold bg-surface border-x border-border min-w-[48px] text-center text-sm">1</span>
+                        <button onclick="changeQty(1)" class="px-4 py-2.5 text-text-secondary hover:text-text-primary hover:bg-surface transition-colors text-sm">+</button>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="addToCart(${product.id}, quantity)" class="flex-1 bg-primary text-white font-semibold py-3.5 rounded-xl hover:bg-primary-hover transition-colors duration-200 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
+                        Add to Cart
+                    </button>
+                    <a href="cart.html" class="flex-1 border border-border text-text-secondary font-semibold py-3.5 rounded-xl hover:border-text-secondary hover:text-text-primary transition-colors duration-200 text-center">Buy Now</a>
+                </div>
+            </div>
+        `;
+
+        function changeQty(delta) {
+            quantity = Math.max(1, quantity + delta);
+            document.getElementById('qty-display').textContent = quantity;
+        }
+
+        const related = products.filter(p => p.id !== product.id).slice(0, 4);
+        document.getElementById('related-products').innerHTML = related.map(p => createProductCard(p)).join('');
+    </script>
+</body>
+</html>

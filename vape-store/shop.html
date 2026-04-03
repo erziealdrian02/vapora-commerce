@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop — VAPORIX</title>
+    <meta name="description" content="Browse premium vape devices at VAPORIX.">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { colors: { 'dark':'#070C1A','surface':'#0C1430','border':'#17224A','primary':'#7C3AED','primary-hover':'#9A5BFF','accent':'#22D3EE','text-primary':'#E9EEFF','text-secondary':'#AAB3D6' }, fontFamily: { 'inter':['Inter','sans-serif'] } } } }
+    </script>
+    <style>*{font-family:'Inter',sans-serif}body{background:#070C1A}</style>
+</head>
+<body class="text-text-primary min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-50 bg-dark/80 backdrop-blur-md border-b border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex items-center justify-between h-16">
+                <a href="index.html" class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 bg-primary rounded-lg flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div>
+                    <span class="text-lg font-bold text-text-primary tracking-tight">VAPORIX</span>
+                </a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Home</a>
+                    <a href="shop.html" class="text-text-primary text-sm font-medium">Shop</a>
+                    <a href="about.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">About</a>
+                    <a href="contact.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Contact</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="cart.html" class="relative group"><svg class="w-5 h-5 text-text-secondary group-hover:text-text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg><span class="cart-count absolute -top-2 -right-2 bg-primary text-white text-xs font-bold w-5 h-5 rounded-full items-center justify-center hidden">0</span></a>
+                    <button onclick="toggleMobileMenu()" class="md:hidden text-text-secondary hover:text-text-primary"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+                </div>
+            </div>
+            <div id="mobile-menu" class="hidden md:hidden pb-4 border-t border-border mt-2 pt-4"><div class="flex flex-col gap-3"><a href="index.html" class="text-text-secondary text-sm">Home</a><a href="shop.html" class="text-text-primary text-sm font-medium">Shop</a><a href="about.html" class="text-text-secondary text-sm">About</a><a href="contact.html" class="text-text-secondary text-sm">Contact</a></div></div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="pt-28 pb-8">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex items-center gap-2 text-sm text-text-secondary mb-6">
+                <a href="index.html" class="hover:text-text-primary transition-colors">Home</a>
+                <span class="text-border">/</span>
+                <span class="text-text-primary">Shop</span>
+            </div>
+            <h1 class="text-3xl font-bold text-text-primary">All Products</h1>
+            <p class="text-text-secondary mt-2">Browse our premium collection of vape devices and accessories.</p>
+        </div>
+    </section>
+
+    <!-- Main -->
+    <section class="pb-24">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex flex-col lg:flex-row gap-10">
+
+                <!-- Sidebar -->
+                <aside class="lg:w-64 flex-shrink-0">
+                    <div class="bg-surface border border-border rounded-2xl p-6 sticky top-24">
+                        <h3 class="text-text-primary font-semibold mb-6 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+                            Filters
+                        </h3>
+
+                        <div class="mb-8">
+                            <h4 class="text-text-primary text-sm font-medium mb-4">Category</h4>
+                            <div class="space-y-3" id="category-filters">
+                                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" value="all" checked class="cat-filter w-4 h-4 rounded border-border bg-dark text-primary focus:ring-primary focus:ring-offset-0 accent-primary" onchange="filterProducts()"><span class="text-text-secondary text-sm">All Products</span></label>
+                                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" value="Pod System" class="cat-filter w-4 h-4 rounded border-border bg-dark accent-primary" onchange="filterProducts()"><span class="text-text-secondary text-sm">Pod Systems</span></label>
+                                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" value="Box Mod" class="cat-filter w-4 h-4 rounded border-border bg-dark accent-primary" onchange="filterProducts()"><span class="text-text-secondary text-sm">Box Mods</span></label>
+                                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" value="Disposable" class="cat-filter w-4 h-4 rounded border-border bg-dark accent-primary" onchange="filterProducts()"><span class="text-text-secondary text-sm">Disposables</span></label>
+                                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" value="Sub-Ohm Kit" class="cat-filter w-4 h-4 rounded border-border bg-dark accent-primary" onchange="filterProducts()"><span class="text-text-secondary text-sm">Sub-Ohm Kits</span></label>
+                                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" value="RDA" class="cat-filter w-4 h-4 rounded border-border bg-dark accent-primary" onchange="filterProducts()"><span class="text-text-secondary text-sm">RDA</span></label>
+                                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" value="AIO System" class="cat-filter w-4 h-4 rounded border-border bg-dark accent-primary" onchange="filterProducts()"><span class="text-text-secondary text-sm">AIO Systems</span></label>
+                            </div>
+                        </div>
+
+                        <div class="mb-8">
+                            <h4 class="text-text-primary text-sm font-medium mb-4">Price Range</h4>
+                            <div class="flex gap-3">
+                                <input type="number" id="price-min" placeholder="Min" class="w-full bg-dark border border-border rounded-lg px-3 py-2.5 text-text-primary text-sm placeholder-text-secondary focus:outline-none focus:border-primary transition-colors" onchange="filterProducts()">
+                                <input type="number" id="price-max" placeholder="Max" class="w-full bg-dark border border-border rounded-lg px-3 py-2.5 text-text-primary text-sm placeholder-text-secondary focus:outline-none focus:border-primary transition-colors" onchange="filterProducts()">
+                            </div>
+                        </div>
+
+                        <button onclick="resetFilters()" class="w-full border border-border text-text-secondary text-sm py-2.5 rounded-lg hover:border-text-secondary hover:text-text-primary transition-colors">
+                            Reset Filters
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- Products -->
+                <div class="flex-1">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between bg-surface border border-border rounded-xl p-4 mb-8 gap-4">
+                        <span id="product-count" class="text-text-secondary text-sm">Showing 8 products</span>
+                        <div class="flex items-center gap-3">
+                            <label class="text-text-secondary text-sm">Sort by:</label>
+                            <select id="sort-select" onchange="filterProducts()" class="bg-dark border border-border rounded-lg px-3 py-2 text-text-primary text-sm focus:outline-none focus:border-primary cursor-pointer">
+                                <option value="default">Default</option>
+                                <option value="price-asc">Price: Low to High</option>
+                                <option value="price-desc">Price: High to Low</option>
+                                <option value="newest">Newest First</option>
+                                <option value="name">Name A-Z</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="shop-products" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-7"></div>
+
+                    <div id="empty-state" class="hidden text-center py-24">
+                        <svg class="w-14 h-14 text-border mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <h3 class="text-text-primary font-semibold mb-2">No products found</h3>
+                        <p class="text-text-secondary text-sm">Try adjusting your filters.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-border">
+        <div class="max-w-6xl mx-auto px-6 py-16">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-12">
+                <div><div class="flex items-center gap-2.5 mb-4"><div class="w-7 h-7 bg-primary rounded-lg flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div><span class="text-lg font-bold text-text-primary">VAPORIX</span></div><p class="text-text-secondary text-sm">Premium devices for discerning vapers.</p></div>
+                <div><h4 class="text-text-primary font-semibold text-sm mb-4">Quick Links</h4><ul class="space-y-2.5"><li><a href="index.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Home</a></li><li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Shop</a></li><li><a href="about.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">About</a></li><li><a href="contact.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Contact</a></li></ul></div>
+                <div><h4 class="text-text-primary font-semibold text-sm mb-4">Categories</h4><ul class="space-y-2.5"><li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Pod Systems</a></li><li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Box Mods</a></li><li><a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Disposables</a></li></ul></div>
+                <div><h4 class="text-text-primary font-semibold text-sm mb-4">Contact</h4><ul class="space-y-2.5"><li class="text-text-secondary text-sm">hello@vaporix.com</li><li class="text-text-secondary text-sm">+1 (555) 123-4567</li><li class="text-text-secondary text-sm">Neo Tokyo District, Block 7</li></ul></div>
+            </div>
+            <div class="border-t border-border mt-12 pt-8"><p class="text-text-secondary text-sm">© 2026 VAPORIX. All rights reserved.</p></div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        function filterProducts(){
+            let filtered=[...products];
+            const allCheck=document.querySelector('.cat-filter[value="all"]');
+            const catChecks=document.querySelectorAll('.cat-filter:not([value="all"]):checked');
+            if(!allCheck.checked&&catChecks.length>0){const cats=Array.from(catChecks).map(c=>c.value);filtered=filtered.filter(p=>cats.includes(p.category));}
+            const min=parseFloat(document.getElementById('price-min').value),max=parseFloat(document.getElementById('price-max').value);
+            if(!isNaN(min))filtered=filtered.filter(p=>p.price>=min);if(!isNaN(max))filtered=filtered.filter(p=>p.price<=max);
+            const sort=document.getElementById('sort-select').value;
+            if(sort==='price-asc')filtered.sort((a,b)=>a.price-b.price);else if(sort==='price-desc')filtered.sort((a,b)=>b.price-a.price);else if(sort==='newest')filtered.sort((a,b)=>b.id-a.id);else if(sort==='name')filtered.sort((a,b)=>a.name.localeCompare(b.name));
+            const grid=document.getElementById('shop-products'),empty=document.getElementById('empty-state');
+            if(filtered.length===0){grid.innerHTML='';empty.classList.remove('hidden');}else{empty.classList.add('hidden');grid.innerHTML=filtered.map(p=>createProductCard(p)).join('');}
+            document.getElementById('product-count').textContent=`Showing ${filtered.length} product${filtered.length!==1?'s':''}`;
+        }
+        function resetFilters(){document.querySelectorAll('.cat-filter').forEach(cb=>{cb.checked=cb.value==='all'});document.getElementById('price-min').value='';document.getElementById('price-max').value='';document.getElementById('sort-select').value='default';filterProducts();}
+        document.querySelector('.cat-filter[value="all"]').addEventListener('change',function(){if(this.checked)document.querySelectorAll('.cat-filter:not([value="all"])').forEach(cb=>cb.checked=false);filterProducts();});
+        document.querySelectorAll('.cat-filter:not([value="all"])').forEach(cb=>{cb.addEventListener('change',function(){if(this.checked)document.querySelector('.cat-filter[value="all"]').checked=false;if(!document.querySelectorAll('.cat-filter:not([value="all"]):checked').length)document.querySelector('.cat-filter[value="all"]').checked=true;filterProducts();});});
+        filterProducts();
+    </script>
+</body>
+</html>

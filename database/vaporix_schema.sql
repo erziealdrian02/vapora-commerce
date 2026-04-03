@@ -1,0 +1,685 @@
+-- ============================================================
+-- VAPORIX — E-Commerce Vape Store
+-- Complete Database Schema (MySQL / MariaDB)
+-- ============================================================
+-- Dibuat berdasarkan analisis lengkap dari semua halaman:
+--   Storefront: Home, Shop, Product Detail, Cart, Checkout, Profile, About, Contact
+--   Admin Panel: Dashboard, Orders, Products, Categories, Brands, Users, POS, Web Settings
+-- ============================================================
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- ============================================================
+-- 1. TABEL USERS (diperluas dari default Laravel)
+-- ============================================================
+-- Role: super_admin, staff, customer
+-- Status: active, inactive
+-- ============================================================
+DROP TABLE IF EXISTS `users`;
+CREATE TABLE `users` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(255) NOT NULL,
+    `email` VARCHAR(255) NOT NULL,
+    `email_verified_at` TIMESTAMP NULL DEFAULT NULL,
+    `password` VARCHAR(255) NOT NULL,
+    `phone` VARCHAR(30) NULL DEFAULT NULL,
+    `address` TEXT NULL DEFAULT NULL,
+    `role` ENUM('super_admin', 'staff', 'customer') NOT NULL DEFAULT 'customer',
+    `status` ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+    `avatar` VARCHAR(255) NULL DEFAULT NULL,
+    `remember_token` VARCHAR(100) NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `users_email_unique` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 2. TABEL BRANDS (Merek Produk)
+-- ============================================================
+-- Data: Vaporesso, Smok, ElfBar, GeekVape, Nasty Juice, dll
+-- ============================================================
+DROP TABLE IF EXISTS `brands`;
+CREATE TABLE `brands` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(255) NOT NULL,
+    `slug` VARCHAR(255) NOT NULL,
+    `origin` VARCHAR(100) NULL DEFAULT NULL COMMENT 'Negara Asal: China, Malaysia, UK, dll',
+    `logo` VARCHAR(255) NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `brands_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 3. TABEL CATEGORIES (Kategori Produk)
+-- ============================================================
+-- Data: Box Mod, Pod System, Disposable, E-Liquid Freebase,
+--       E-Liquid Salt Nic, Accessories, RDA, Sub-Ohm Kit, AIO System
+-- ============================================================
+DROP TABLE IF EXISTS `categories`;
+CREATE TABLE `categories` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(255) NOT NULL,
+    `slug` VARCHAR(255) NOT NULL,
+    `description` TEXT NULL DEFAULT NULL,
+    `image` VARCHAR(255) NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `categories_slug_unique` (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 4. TABEL PRODUCTS (Produk)
+-- ============================================================
+-- Fields berdasarkan data produk di app.js & Products.jsx:
+--   name, category, brand, price, originalPrice, stock, 
+--   description, image, badge, rating, reviews, specs, status
+-- ============================================================
+DROP TABLE IF EXISTS `products`;
+CREATE TABLE `products` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `sku` VARCHAR(50) NULL DEFAULT NULL COMMENT 'Kode unik produk, misal PRD-001',
+    `name` VARCHAR(255) NOT NULL,
+    `slug` VARCHAR(255) NOT NULL,
+    `category_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `brand_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `description` TEXT NULL DEFAULT NULL,
+    `price` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    `original_price` DECIMAL(12,2) NULL DEFAULT NULL COMMENT 'Harga sebelum diskon (coret)',
+    `stock` INT NOT NULL DEFAULT 0,
+    `badge` VARCHAR(50) NULL DEFAULT NULL COMMENT 'Label badge: Best Seller, New, Hot, Sale, Popular',
+    `rating` DECIMAL(2,1) NOT NULL DEFAULT 0.0 COMMENT 'Rating rata-rata 0.0 - 5.0',
+    `total_reviews` INT NOT NULL DEFAULT 0,
+    `image` VARCHAR(255) NULL DEFAULT NULL COMMENT 'Gambar utama produk',
+    `status` ENUM('active', 'low_stock', 'out_of_stock', 'draft') NOT NULL DEFAULT 'active',
+    `weight` DECIMAL(8,2) NULL DEFAULT NULL COMMENT 'Berat dalam gram, untuk kalkulasi ongkir',
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `products_slug_unique` (`slug`),
+    UNIQUE KEY `products_sku_unique` (`sku`),
+    KEY `products_category_id_foreign` (`category_id`),
+    KEY `products_brand_id_foreign` (`brand_id`),
+    KEY `products_status_index` (`status`),
+    CONSTRAINT `products_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `products_brand_id_foreign` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 5. TABEL PRODUCT_IMAGES (Galeri gambar produk)
+-- ============================================================
+DROP TABLE IF EXISTS `product_images`;
+CREATE TABLE `product_images` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `product_id` BIGINT UNSIGNED NOT NULL,
+    `image_path` VARCHAR(255) NOT NULL,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `product_images_product_id_foreign` (`product_id`),
+    CONSTRAINT `product_images_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 6. TABEL PRODUCT_SPECS (Spesifikasi Produk)
+-- ============================================================
+-- Data specs dari products.js: "1000mAh Battery", "2ml Pod Capacity", dll
+-- ============================================================
+DROP TABLE IF EXISTS `product_specs`;
+CREATE TABLE `product_specs` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `product_id` BIGINT UNSIGNED NOT NULL,
+    `spec_value` VARCHAR(255) NOT NULL COMMENT 'Misal: 1000mAh Battery, 2ml Pod Capacity',
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `product_specs_product_id_foreign` (`product_id`),
+    CONSTRAINT `product_specs_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 7. TABEL PRODUCT_REVIEWS (Review & Rating dari Customer)
+-- ============================================================
+DROP TABLE IF EXISTS `product_reviews`;
+CREATE TABLE `product_reviews` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `product_id` BIGINT UNSIGNED NOT NULL,
+    `user_id` BIGINT UNSIGNED NOT NULL,
+    `rating` TINYINT UNSIGNED NOT NULL COMMENT '1-5 bintang',
+    `comment` TEXT NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `product_reviews_product_id_foreign` (`product_id`),
+    KEY `product_reviews_user_id_foreign` (`user_id`),
+    CONSTRAINT `product_reviews_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `product_reviews_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 8. TABEL CARTS (Keranjang belanja per user, server-side)
+-- ============================================================
+DROP TABLE IF EXISTS `carts`;
+CREATE TABLE `carts` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `user_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'NULL untuk guest cart (session-based)',
+    `session_id` VARCHAR(255) NULL DEFAULT NULL COMMENT 'Session ID untuk guest',
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `carts_user_id_foreign` (`user_id`),
+    KEY `carts_session_id_index` (`session_id`),
+    CONSTRAINT `carts_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 9. TABEL CART_ITEMS (Item di dalam keranjang)
+-- ============================================================
+DROP TABLE IF EXISTS `cart_items`;
+CREATE TABLE `cart_items` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `cart_id` BIGINT UNSIGNED NOT NULL,
+    `product_id` BIGINT UNSIGNED NOT NULL,
+    `quantity` INT UNSIGNED NOT NULL DEFAULT 1,
+    `price` DECIMAL(12,2) NOT NULL COMMENT 'Harga saat ditambahkan ke cart (snapshot)',
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `cart_items_cart_id_foreign` (`cart_id`),
+    KEY `cart_items_product_id_foreign` (`product_id`),
+    CONSTRAINT `cart_items_cart_id_foreign` FOREIGN KEY (`cart_id`) REFERENCES `carts` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `cart_items_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 10. TABEL COUPONS (Kupon / Kode Promo)
+-- ============================================================
+-- Data dari WebSettings: CYBER30 (30% OFF Box Mods), dll
+-- ============================================================
+DROP TABLE IF EXISTS `coupons`;
+CREATE TABLE `coupons` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `code` VARCHAR(50) NOT NULL COMMENT 'Kode kupon unik, misal: CYBER30',
+    `description` VARCHAR(255) NULL DEFAULT NULL,
+    `type` ENUM('percentage', 'fixed') NOT NULL DEFAULT 'percentage',
+    `value` DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT 'Nilai diskon (% atau nominal)',
+    `min_purchase` DECIMAL(12,2) NULL DEFAULT NULL COMMENT 'Minimum pembelian',
+    `max_discount` DECIMAL(12,2) NULL DEFAULT NULL COMMENT 'Batas maksimum potongan (untuk type percentage)',
+    `usage_limit` INT NULL DEFAULT NULL COMMENT 'Berapa kali bisa dipakai total',
+    `used_count` INT NOT NULL DEFAULT 0,
+    `valid_from` DATETIME NULL DEFAULT NULL,
+    `valid_until` DATETIME NULL DEFAULT NULL,
+    `is_active` BOOLEAN NOT NULL DEFAULT TRUE,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `coupons_code_unique` (`code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 11. TABEL ORDERS (Pesanan — Online & POS)
+-- ============================================================
+-- Status: pending, processing, shipped, completed, cancelled
+-- Source: online (dari website), pos (dari kasir di toko)
+-- Payment Method: transfer, ewallet, cod, cash (untuk POS)
+-- ============================================================
+DROP TABLE IF EXISTS `orders`;
+CREATE TABLE `orders` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `order_number` VARCHAR(50) NOT NULL COMMENT 'Nomor order unik, misal: ORD-2026-X9T2',
+    `user_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'Customer yang memesan (NULL untuk POS guest)',
+    `staff_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'Staff/Kasir yang memproses (untuk POS)',
+    `source` ENUM('online', 'pos') NOT NULL DEFAULT 'online',
+
+    -- Informasi Pengiriman (untuk online order)
+    `shipping_name` VARCHAR(255) NULL DEFAULT NULL,
+    `shipping_phone` VARCHAR(30) NULL DEFAULT NULL,
+    `shipping_address` TEXT NULL DEFAULT NULL,
+
+    -- Kalkulasi Harga
+    `subtotal` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    `shipping_cost` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    `tax_amount` DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT 'PPN 11% untuk POS, atau sesuai kebijakan',
+    `discount_amount` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    `grand_total` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+
+    -- Kupon
+    `coupon_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `coupon_code` VARCHAR(50) NULL DEFAULT NULL COMMENT 'Snapshot kode kupon saat dipakai',
+
+    -- Pembayaran
+    `payment_method` ENUM('transfer', 'ewallet', 'cod', 'cash', 'card') NOT NULL DEFAULT 'transfer',
+    `payment_status` ENUM('unpaid', 'paid', 'refunded') NOT NULL DEFAULT 'unpaid',
+    `paid_at` TIMESTAMP NULL DEFAULT NULL,
+
+    -- Status Pesanan
+    `status` ENUM('pending', 'processing', 'shipped', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
+
+    `notes` TEXT NULL DEFAULT NULL COMMENT 'Catatan tambahan dari pembeli',
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `orders_order_number_unique` (`order_number`),
+    KEY `orders_user_id_foreign` (`user_id`),
+    KEY `orders_staff_id_foreign` (`staff_id`),
+    KEY `orders_coupon_id_foreign` (`coupon_id`),
+    KEY `orders_status_index` (`status`),
+    KEY `orders_payment_status_index` (`payment_status`),
+    KEY `orders_source_index` (`source`),
+    KEY `orders_created_at_index` (`created_at`),
+    CONSTRAINT `orders_user_id_foreign` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `orders_staff_id_foreign` FOREIGN KEY (`staff_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `orders_coupon_id_foreign` FOREIGN KEY (`coupon_id`) REFERENCES `coupons` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 12. TABEL ORDER_ITEMS (Detail Item di setiap Pesanan)
+-- ============================================================
+DROP TABLE IF EXISTS `order_items`;
+CREATE TABLE `order_items` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `order_id` BIGINT UNSIGNED NOT NULL,
+    `product_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `product_name` VARCHAR(255) NOT NULL COMMENT 'Snapshot nama produk saat order',
+    `product_image` VARCHAR(255) NULL DEFAULT NULL COMMENT 'Snapshot gambar produk saat order',
+    `price` DECIMAL(12,2) NOT NULL COMMENT 'Harga satuan saat order',
+    `quantity` INT UNSIGNED NOT NULL DEFAULT 1,
+    `total` DECIMAL(12,2) NOT NULL COMMENT 'price * quantity',
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `order_items_order_id_foreign` (`order_id`),
+    KEY `order_items_product_id_foreign` (`product_id`),
+    CONSTRAINT `order_items_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `order_items_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 13. TABEL ORDER_STATUS_HISTORIES (Riwayat Perubahan Status)
+-- ============================================================
+DROP TABLE IF EXISTS `order_status_histories`;
+CREATE TABLE `order_status_histories` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `order_id` BIGINT UNSIGNED NOT NULL,
+    `from_status` VARCHAR(50) NULL DEFAULT NULL,
+    `to_status` VARCHAR(50) NOT NULL,
+    `note` TEXT NULL DEFAULT NULL,
+    `changed_by` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'User/Admin yang mengubah status',
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `order_status_histories_order_id_foreign` (`order_id`),
+    CONSTRAINT `order_status_histories_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 14. TABEL PAYMENT_PROOFS (Bukti Pembayaran — khusus transfer)
+-- ============================================================
+DROP TABLE IF EXISTS `payment_proofs`;
+CREATE TABLE `payment_proofs` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `order_id` BIGINT UNSIGNED NOT NULL,
+    `image_path` VARCHAR(255) NOT NULL COMMENT 'File upload bukti transfer',
+    `bank_name` VARCHAR(100) NULL DEFAULT NULL,
+    `account_name` VARCHAR(255) NULL DEFAULT NULL,
+    `amount` DECIMAL(12,2) NULL DEFAULT NULL,
+    `verified` BOOLEAN NOT NULL DEFAULT FALSE,
+    `verified_by` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `verified_at` TIMESTAMP NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `payment_proofs_order_id_foreign` (`order_id`),
+    CONSTRAINT `payment_proofs_order_id_foreign` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 15. TABEL NEWSLETTER_SUBSCRIBERS (Langganan Newsletter)
+-- ============================================================
+-- Dari section "Stay in the Loop" di halaman depan
+-- ============================================================
+DROP TABLE IF EXISTS `newsletter_subscribers`;
+CREATE TABLE `newsletter_subscribers` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `email` VARCHAR(255) NOT NULL,
+    `is_active` BOOLEAN NOT NULL DEFAULT TRUE,
+    `subscribed_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `unsubscribed_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `newsletter_subscribers_email_unique` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 16. TABEL CONTACT_MESSAGES (Pesan dari halaman Contact)
+-- ============================================================
+DROP TABLE IF EXISTS `contact_messages`;
+CREATE TABLE `contact_messages` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(255) NOT NULL,
+    `email` VARCHAR(255) NOT NULL,
+    `subject` VARCHAR(255) NULL DEFAULT NULL,
+    `message` TEXT NOT NULL,
+    `is_read` BOOLEAN NOT NULL DEFAULT FALSE,
+    `replied_at` TIMESTAMP NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+--               CMS / WEB SETTINGS TABLES
+-- ============================================================
+-- Berdasarkan WebSettings.jsx yang memiliki:
+--   - Identitas (nama toko, logo, navbar toggles)
+--   - Hero Sliders
+--   - Featured Categories (Etalase Produk)
+--   - Promo Banners
+--   - About Sections
+--   - Contact Channels
+--   - Google Maps Embed
+-- ============================================================
+
+-- ============================================================
+-- 17. TABEL WEB_SETTINGS (Pengaturan Umum Website — key/value)
+-- ============================================================
+DROP TABLE IF EXISTS `web_settings`;
+CREATE TABLE `web_settings` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `key` VARCHAR(100) NOT NULL COMMENT 'Misal: web_name, logo_path, maps_embed, show_search_icon, dll',
+    `value` LONGTEXT NULL DEFAULT NULL,
+    `group` VARCHAR(50) NOT NULL DEFAULT 'general' COMMENT 'general, navbar, seo',
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `web_settings_key_unique` (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 18. TABEL HERO_SLIDERS (Slider Beranda)
+-- ============================================================
+DROP TABLE IF EXISTS `hero_sliders`;
+CREATE TABLE `hero_sliders` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `title_line_1` VARCHAR(255) NOT NULL COMMENT 'Baris judul pertama (putih)',
+    `title_line_2` VARCHAR(255) NOT NULL COMMENT 'Baris judul kedua (aksen warna)',
+    `subtitle` TEXT NULL DEFAULT NULL COMMENT 'Deskripsi bawah slider',
+    `image` VARCHAR(255) NULL DEFAULT NULL COMMENT 'Gambar hero (PNG transparan)',
+    `button_text` VARCHAR(100) NULL DEFAULT NULL,
+    `button_url` VARCHAR(255) NULL DEFAULT NULL,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `is_active` BOOLEAN NOT NULL DEFAULT TRUE,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 19. TABEL PROMO_BANNERS (Banner Promo)
+-- ============================================================
+DROP TABLE IF EXISTS `promo_banners`;
+CREATE TABLE `promo_banners` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `title` VARCHAR(255) NOT NULL COMMENT 'Judul promo, misal: 30% OFF Box Mods',
+    `description` TEXT NULL DEFAULT NULL,
+    `coupon_code` VARCHAR(50) NULL DEFAULT NULL COMMENT 'Kode kupon yang diperlihatkan, misal: CYBER30',
+    `image` VARCHAR(255) NULL DEFAULT NULL COMMENT 'Gambar produk promo',
+    `button_text` VARCHAR(100) NULL DEFAULT 'Shop Sale',
+    `button_url` VARCHAR(255) NULL DEFAULT NULL,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `is_active` BOOLEAN NOT NULL DEFAULT TRUE,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 20. TABEL FEATURED_SECTIONS (Etalase Katalog di Beranda)
+-- ============================================================
+-- Baris etalase produk berdasarkan kategori di homepage
+-- ============================================================
+DROP TABLE IF EXISTS `featured_sections`;
+CREATE TABLE `featured_sections` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `title` VARCHAR(255) NOT NULL COMMENT 'Judul etalase, misal: Featured Products',
+    `subtitle` VARCHAR(255) NULL DEFAULT NULL COMMENT 'Sub-judul, misal: Our Collection',
+    `category_slug` VARCHAR(255) NULL DEFAULT 'all' COMMENT 'Filter kategori (all = semua campur)',
+    `product_limit` INT NOT NULL DEFAULT 6 COMMENT 'Batas jumlah produk ditampilkan',
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `is_active` BOOLEAN NOT NULL DEFAULT TRUE,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 21. TABEL ABOUT_SECTIONS (Blok Teks Halaman Tentang Kami)
+-- ============================================================
+DROP TABLE IF EXISTS `about_sections`;
+CREATE TABLE `about_sections` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `title` VARCHAR(255) NOT NULL COMMENT 'Judul, misal: Sejarah Perusahaan',
+    `subtitle` VARCHAR(255) NULL DEFAULT NULL COMMENT 'Sub-judul, misal: Bagaimana Kami Dibangun',
+    `content` LONGTEXT NULL DEFAULT NULL COMMENT 'Isi narasi teks lengkap (mendukung HTML)',
+    `image` VARCHAR(255) NULL DEFAULT NULL,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `is_active` BOOLEAN NOT NULL DEFAULT TRUE,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 22. TABEL CONTACT_CHANNELS (Daftar Kanal Kontak)
+-- ============================================================
+-- Type: email, phone, instagram, facebook, link
+-- ============================================================
+DROP TABLE IF EXISTS `contact_channels`;
+CREATE TABLE `contact_channels` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `type` ENUM('email', 'phone', 'instagram', 'facebook', 'link') NOT NULL DEFAULT 'link',
+    `value` VARCHAR(255) NOT NULL COMMENT 'Misal: support@vaporix.com, +62 812-xxxx',
+    `label` VARCHAR(100) NULL DEFAULT NULL COMMENT 'Label kustom (opsional)',
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `is_active` BOOLEAN NOT NULL DEFAULT TRUE,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+--               LARAVEL SYSTEM TABLES
+-- ============================================================
+
+-- 23. Password Reset Tokens
+DROP TABLE IF EXISTS `password_reset_tokens`;
+CREATE TABLE `password_reset_tokens` (
+    `email` VARCHAR(255) NOT NULL,
+    `token` VARCHAR(255) NOT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 24. Sessions
+DROP TABLE IF EXISTS `sessions`;
+CREATE TABLE `sessions` (
+    `id` VARCHAR(255) NOT NULL,
+    `user_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `ip_address` VARCHAR(45) NULL DEFAULT NULL,
+    `user_agent` TEXT NULL DEFAULT NULL,
+    `payload` LONGTEXT NOT NULL,
+    `last_activity` INT NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `sessions_user_id_index` (`user_id`),
+    KEY `sessions_last_activity_index` (`last_activity`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 25. Cache
+DROP TABLE IF EXISTS `cache`;
+CREATE TABLE `cache` (
+    `key` VARCHAR(255) NOT NULL,
+    `value` MEDIUMTEXT NOT NULL,
+    `expiration` INT NOT NULL,
+    PRIMARY KEY (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `cache_locks`;
+CREATE TABLE `cache_locks` (
+    `key` VARCHAR(255) NOT NULL,
+    `owner` VARCHAR(255) NOT NULL,
+    `expiration` INT NOT NULL,
+    PRIMARY KEY (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 26. Jobs
+DROP TABLE IF EXISTS `jobs`;
+CREATE TABLE `jobs` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `queue` VARCHAR(255) NOT NULL,
+    `payload` LONGTEXT NOT NULL,
+    `attempts` TINYINT UNSIGNED NOT NULL,
+    `reserved_at` INT UNSIGNED NULL DEFAULT NULL,
+    `available_at` INT UNSIGNED NOT NULL,
+    `created_at` INT UNSIGNED NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `jobs_queue_index` (`queue`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `job_batches`;
+CREATE TABLE `job_batches` (
+    `id` VARCHAR(255) NOT NULL,
+    `name` VARCHAR(255) NOT NULL,
+    `total_jobs` INT NOT NULL,
+    `pending_jobs` INT NOT NULL,
+    `failed_jobs` INT NOT NULL,
+    `failed_job_ids` LONGTEXT NOT NULL,
+    `options` MEDIUMTEXT NULL DEFAULT NULL,
+    `cancelled_at` INT NULL DEFAULT NULL,
+    `created_at` INT NOT NULL,
+    `finished_at` INT NULL DEFAULT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `failed_jobs`;
+CREATE TABLE `failed_jobs` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `uuid` VARCHAR(255) NOT NULL,
+    `connection` TEXT NOT NULL,
+    `queue` TEXT NOT NULL,
+    `payload` LONGTEXT NOT NULL,
+    `exception` LONGTEXT NOT NULL,
+    `failed_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 27. Migrations (Laravel internal)
+DROP TABLE IF EXISTS `migrations`;
+CREATE TABLE `migrations` (
+    `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `migration` VARCHAR(255) NOT NULL,
+    `batch` INT NOT NULL,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- ============================================================
+--               SEED DATA (Data Awal)
+-- ============================================================
+
+-- Web Settings Defaults
+INSERT INTO `web_settings` (`key`, `value`, `group`, `created_at`, `updated_at`) VALUES
+('web_name', 'Vaporix Premium Store', 'general', NOW(), NOW()),
+('logo_path', NULL, 'general', NOW(), NOW()),
+('maps_embed', '<iframe src="https://www.google.com/maps/embed?pb=..."></iframe>', 'general', NOW(), NOW()),
+('show_search_icon', '1', 'navbar', NOW(), NOW()),
+('show_cart_icon', '1', 'navbar', NOW(), NOW()),
+('show_profile_icon', '1', 'navbar', NOW(), NOW()),
+('about_background_image', NULL, 'general', NOW(), NOW());
+
+-- Default Admin User (password: password)
+INSERT INTO `users` (`name`, `email`, `email_verified_at`, `password`, `role`, `status`, `created_at`, `updated_at`) VALUES
+('Admin Vaporix', 'admin@vaporix.test', NOW(), '$2y$12$hash_placeholder_replace_me', 'super_admin', 'active', NOW(), NOW()),
+('Kasir Cabang 1', 'kasir1@vaporix.test', NOW(), '$2y$12$hash_placeholder_replace_me', 'staff', 'active', NOW(), NOW());
+
+-- Brands
+INSERT INTO `brands` (`name`, `slug`, `origin`, `created_at`, `updated_at`) VALUES
+('Vaporesso', 'vaporesso', 'China', NOW(), NOW()),
+('Smok', 'smok', 'China', NOW(), NOW()),
+('ElfBar', 'elfbar', 'China', NOW(), NOW()),
+('GeekVape', 'geekvape', 'China', NOW(), NOW()),
+('Nasty Juice', 'nasty-juice', 'Malaysia', NOW(), NOW()),
+('Dinner Lady', 'dinner-lady', 'UK', NOW(), NOW());
+
+-- Categories
+INSERT INTO `categories` (`name`, `slug`, `created_at`, `updated_at`) VALUES
+('Box Mod', 'box-mod', NOW(), NOW()),
+('Pod System', 'pod-system', NOW(), NOW()),
+('Disposable', 'disposable', NOW(), NOW()),
+('E-Liquid Freebase', 'e-liquid-freebase', NOW(), NOW()),
+('E-Liquid Salt Nic', 'e-liquid-salt-nic', NOW(), NOW()),
+('Accessories', 'accessories', NOW(), NOW()),
+('RDA', 'rda', NOW(), NOW()),
+('Sub-Ohm Kit', 'sub-ohm-kit', NOW(), NOW()),
+('AIO System', 'aio-system', NOW(), NOW());
+
+-- Products (8 produk dari products.js)
+INSERT INTO `products` (`sku`, `name`, `slug`, `category_id`, `brand_id`, `description`, `price`, `original_price`, `stock`, `badge`, `rating`, `total_reviews`, `image`, `status`, `created_at`, `updated_at`) VALUES
+('PRD-001', 'Nebula X Pro', 'nebula-x-pro', 2, 2, 'Ultra-compact pod system with advanced mesh coil technology delivering exceptional flavor. 1000mAh battery, adjustable airflow, and sleek LED indicator. Perfect for MTL and restricted DTL vaping.', 49.99, 69.99, 45, 'Best Seller', 4.8, 234, '/img/product-pod.png', 'active', NOW(), NOW()),
+('PRD-002', 'Cyber Pulse 220W', 'cyber-pulse-220w', 1, 1, 'Powered by dual 18650 batteries with an advanced chipset supporting VW/TC/Bypass modes. 1.3" TFT color display, zinc alloy construction, and intelligent coil recognition.', 129.99, 159.99, 45, 'New', 4.9, 156, '/img/product-boxmod.png', 'active', NOW(), NOW()),
+('PRD-003', 'Neon Drift 5000', 'neon-drift-5000', 3, 3, 'Pre-filled with 12ml of premium e-liquid, delivering up to 5000 puffs. 10 vibrant flavors with draw-activated firing. No charging, no refilling.', 19.99, NULL, 120, NULL, 4.5, 412, '/img/product-disposable.png', 'active', NOW(), NOW()),
+('PRD-004', 'Quantum Coil RDA', 'quantum-coil-rda', 7, 4, 'Postless build deck with deep juice well, honeycomb airflow system, and 810 resin drip tip. 304 stainless steel with gold-plated 510 pin.', 44.99, 54.99, 30, 'Hot', 4.7, 189, '/img/product-rda.png', 'active', NOW(), NOW()),
+('PRD-005', 'Eclipse Mini Pod', 'eclipse-mini-pod', 2, 2, 'Ultra-portable and featherlight. 400mAh battery, auto-draw activation, and magnetic pod connection. The perfect companion for vapers on the go.', 34.99, NULL, 60, NULL, 4.3, 98, '/img/product-pod.png', 'active', NOW(), NOW()),
+('PRD-006', 'Storm Breaker Kit', 'storm-breaker-kit', 8, 4, 'Powerful 80W mod with top-fill sub-ohm tank. Supports regular and mesh coils. 3000mAh internal battery, 5-click safety lock, and OLED display.', 74.99, 99.99, 25, 'Sale', 4.6, 267, '/img/product-boxmod.png', 'active', NOW(), NOW()),
+('PRD-007', 'Phantom Cloud X', 'phantom-cloud-x', 1, 1, 'Single 21700 battery mod with 100W output, ergonomic grip, and advanced safety protections. Includes 4ml mesh coil tank.', 89.99, NULL, 35, NULL, 4.4, 143, '/img/product-boxmod.png', 'active', NOW(), NOW()),
+('PRD-008', 'Infinity Loop AIO', 'infinity-loop-aio', 9, 2, 'All-In-One system with replaceable coils, 1500mAh battery, and 3.5ml capacity. Compatible with freebase and nicotine salt e-liquids.', 59.99, 79.99, 40, 'Popular', 4.6, 321, '/img/product-disposable.png', 'active', NOW(), NOW());
+
+-- Product Specs
+INSERT INTO `product_specs` (`product_id`, `spec_value`, `sort_order`) VALUES
+-- Nebula X Pro (id=1)
+(1, '1000mAh Battery', 1), (1, '2ml Pod Capacity', 2), (1, 'Mesh Coil 0.8Ω', 3), (1, 'Type-C Charging', 4), (1, 'Adjustable Airflow', 5),
+-- Cyber Pulse 220W (id=2)
+(2, '220W Max Output', 1), (2, 'Dual 18650', 2), (2, '1.3" TFT Screen', 3), (2, 'TC/VW/Bypass', 4), (2, 'Zinc Alloy Body', 5),
+-- Neon Drift 5000 (id=3)
+(3, '5000 Puffs', 1), (3, '12ml E-liquid', 2), (3, '550mAh Battery', 3), (3, 'Draw-Activated', 4), (3, '10 Flavors', 5),
+-- Quantum Coil RDA (id=4)
+(4, 'Postless Deck', 1), (4, '24mm Diameter', 2), (4, 'Honeycomb Airflow', 3), (4, '810 Drip Tip', 4), (4, 'Gold-Plated 510', 5),
+-- Eclipse Mini Pod (id=5)
+(5, '400mAh Battery', 1), (5, '1.5ml Pod', 2), (5, 'Auto-Draw', 3), (5, 'Magnetic Pod', 4), (5, 'LED Indicator', 5),
+-- Storm Breaker Kit (id=6)
+(6, '80W Output', 1), (6, '3000mAh Battery', 2), (6, '5ml Tank', 3), (6, 'Top-Fill Design', 4), (6, 'OLED Display', 5),
+-- Phantom Cloud X (id=7)
+(7, '100W Output', 1), (7, 'Single 21700', 2), (7, '4ml Tank', 3), (7, 'Mesh Coil', 4), (7, 'Ergonomic Design', 5),
+-- Infinity Loop AIO (id=8)
+(8, '1500mAh Battery', 1), (8, '3.5ml Capacity', 2), (8, 'Replaceable Coils', 3), (8, 'Type-C Fast Charge', 4), (8, 'Dual Liquid Compatible', 5);
+
+-- Hero Sliders
+INSERT INTO `hero_sliders` (`title_line_1`, `title_line_2`, `subtitle`, `image`, `button_text`, `button_url`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+('Elevate Your', 'Vaping Experience', 'Cutting-edge vape technology crafted for performance enthusiasts. Premium devices, exceptional flavor.', '/img/hero.png', 'Shop Now', '/shop', 1, TRUE, NOW(), NOW()),
+('Meet The', 'Aurora Pro', 'Discover the next generation of pod systems. Unmatched battery life and absolute purity of flavor in a sleek design.', '/img/hero-2.png', 'View Details', '/product/1', 2, TRUE, NOW(), NOW());
+
+-- Promo Banners
+INSERT INTO `promo_banners` (`title`, `description`, `coupon_code`, `image`, `button_text`, `button_url`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+('30% OFF Box Mods', 'Upgrade your setup with premium box mods at a huge discount.', 'CYBER30', '/img/product-boxmod.png', 'Shop Sale', '/shop', 1, TRUE, NOW(), NOW()),
+('Bundle & Save 20%', 'Get a complete pod system bundle including your choice of 3 premium e-liquids.', NULL, '/img/product-pod.png', 'Shop Bundles', '/shop', 2, TRUE, NOW(), NOW());
+
+-- Featured Sections
+INSERT INTO `featured_sections` (`title`, `subtitle`, `category_slug`, `product_limit`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+('Featured Products', 'Our Collection', 'all', 6, 1, TRUE, NOW(), NOW());
+
+-- About Sections
+INSERT INTO `about_sections` (`title`, `subtitle`, `content`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+('Sejarah Perusahaan', 'Bagaimana Kami Dibangun', 'Vaporix was founded in 2026 with a singular vision: to provide vapers with the highest quality devices and e-liquids on the market.', 1, TRUE, NOW(), NOW());
+
+-- Contact Channels
+INSERT INTO `contact_channels` (`type`, `value`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
+('email', 'support@vaporix.com', 1, TRUE, NOW(), NOW()),
+('phone', '+62 812-3456-7890', 2, TRUE, NOW(), NOW());
+
+-- Coupon Sample
+INSERT INTO `coupons` (`code`, `description`, `type`, `value`, `is_active`, `created_at`, `updated_at`) VALUES
+('CYBER30', '30% OFF for Box Mods', 'percentage', 30.00, TRUE, NOW(), NOW());

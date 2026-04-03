@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — VAPORIX</title>
+    <meta name="description" content="Sign in to your VAPORIX account.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (CDN for simple prototype) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'dark': '#070C1A',
+                        'surface': '#0C1430',
+                        'border': '#17224A',
+                        'primary': '#7C3AED',
+                        'primary-hover': '#9A5BFF',
+                        'accent': '#22D3EE',
+                        'text-primary': '#E9EEFF',
+                        'text-secondary': '#AAB3D6'
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background: #070C1A; }
+    </style>
+</head>
+<body class="text-text-primary min-h-screen flex flex-col">
+
+    <!-- Minimal Navbar -->
+    <nav class="w-full z-50 border-b border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex items-center justify-between h-24">
+                <a href="index.html" class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center border border-primary/20">
+                        <svg class="w-5 h-5 text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    </div>
+                    <span class="text-2xl font-bold text-text-primary tracking-tight">VAPORIX</span>
+                </a>
+                <a href="shop.html" class="text-text-secondary text-sm font-medium hover:text-text-primary transition-colors flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    Back to Shop
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center p-6 relative overflow-hidden">
+        
+        <!-- Subtle Glow Overlay -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="w-full max-w-[440px] bg-surface border border-border rounded-3xl p-8 sm:p-12 shadow-2xl relative z-10 box-border">
+            
+            <div class="text-center mb-10">
+                <h1 class="text-3xl font-extrabold text-text-primary mb-3 tracking-tight">Welcome Back</h1>
+                <p class="text-text-secondary text-sm leading-relaxed max-w-[280px] mx-auto">Sign in to your account and continue your vaping journey.</p>
+            </div>
+
+            <form action="index.html" class="space-y-6">
+                <div>
+                    <label class="block text-text-secondary text-[11px] font-semibold uppercase tracking-widest mb-2.5">Email Address</label>
+                    <input type="email" placeholder="hello@example.com" class="w-full bg-dark border border-border rounded-xl px-5 py-4 text-text-primary text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200 placeholder-text-secondary w-full box-border" required>
+                </div>
+                
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <label class="block text-text-secondary text-[11px] font-semibold uppercase tracking-widest">Password</label>
+                        <a href="#" class="text-primary text-xs font-semibold hover:text-primary-hover transition-colors">Forgot?</a>
+                    </div>
+                    <input type="password" placeholder="••••••••" class="w-full bg-dark border border-border rounded-xl px-5 py-4 text-text-primary text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200 placeholder-text-secondary w-full box-border" required>
+                </div>
+
+                <div class="flex items-center gap-3 pt-1 mb-2">
+                    <input type="checkbox" id="remember" class="w-4 h-4 rounded border-border bg-dark text-primary focus:ring-primary cursor-pointer accent-primary">
+                    <label for="remember" class="text-text-secondary text-sm cursor-pointer select-none">Remember for 30 days</label>
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" class="w-full bg-primary text-white font-semibold py-4 rounded-xl hover:bg-primary-hover transition-all duration-300 shadow-[0_4px_20px_-4px_rgba(124,58,237,0.4)] hover:shadow-[0_8px_25px_-4px_rgba(124,58,237,0.6)] hover:-translate-y-0.5">
+                        Sign In
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-10 text-center border-t border-border pt-8">
+                <p class="text-text-secondary text-sm">
+                    Don't have an account? 
+                    <a href="#" class="text-primary font-semibold hover:text-primary-hover transition-colors ml-1">Sign up</a>
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

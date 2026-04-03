@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout — VAPORIX</title>
+    <meta name="description" content="Complete your order at VAPORIX.">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={theme:{extend:{colors:{'dark':'#070C1A','surface':'#0C1430','border':'#17224A','primary':'#7C3AED','primary-hover':'#9A5BFF','accent':'#22D3EE','text-primary':'#E9EEFF','text-secondary':'#AAB3D6'},fontFamily:{'inter':['Inter','sans-serif']}}}}</script>
+    <style>*{font-family:'Inter',sans-serif}body{background:#070C1A}</style>
+</head>
+<body class="text-text-primary min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="fixed top-0 w-full z-50 bg-dark/80 backdrop-blur-md border-b border-border">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex items-center justify-between h-16">
+                <a href="index.html" class="flex items-center gap-2.5"><div class="w-7 h-7 bg-primary rounded-lg flex items-center justify-center"><svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg></div><span class="text-lg font-bold text-text-primary tracking-tight">VAPORIX</span></a>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="index.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Home</a>
+                    <a href="shop.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Shop</a>
+                    <a href="about.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">About</a>
+                    <a href="contact.html" class="text-text-secondary text-sm hover:text-text-primary transition-colors">Contact</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="cart.html" class="relative group"><svg class="w-5 h-5 text-text-secondary group-hover:text-text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg><span class="cart-count absolute -top-2 -right-2 bg-primary text-white text-xs font-bold w-5 h-5 rounded-full items-center justify-center hidden">0</span></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Checkout -->
+    <section class="pt-28 pb-24">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="flex items-center gap-2 text-sm text-text-secondary mb-6">
+                <a href="index.html" class="hover:text-text-primary transition-colors">Home</a>
+                <span class="text-border">/</span>
+                <a href="cart.html" class="hover:text-text-primary transition-colors">Cart</a>
+                <span class="text-border">/</span>
+                <span class="text-text-primary">Checkout</span>
+            </div>
+            <h1 class="text-3xl font-bold text-text-primary mb-12">Checkout</h1>
+
+            <div class="flex flex-col lg:flex-row gap-10">
+                <!-- Form -->
+                <div class="flex-1 space-y-8">
+                    <!-- Shipping Info -->
+                    <div class="bg-surface border border-border rounded-xl p-7">
+                        <h2 class="text-text-primary font-semibold text-lg mb-6">Shipping Information</h2>
+                        <div class="space-y-5">
+                            <div>
+                                <label class="text-text-secondary text-sm mb-2 block">Full Name</label>
+                                <input type="text" id="fullname" placeholder="John Doe" class="w-full bg-dark border border-border rounded-lg px-4 py-3 text-text-primary text-sm placeholder-text-secondary/50 focus:outline-none focus:border-primary transition-colors">
+                            </div>
+                            <div>
+                                <label class="text-text-secondary text-sm mb-2 block">Address</label>
+                                <textarea id="address" rows="3" placeholder="Enter your full address" class="w-full bg-dark border border-border rounded-lg px-4 py-3 text-text-primary text-sm placeholder-text-secondary/50 focus:outline-none focus:border-primary transition-colors resize-none"></textarea>
+                            </div>
+                            <div>
+                                <label class="text-text-secondary text-sm mb-2 block">Phone Number</label>
+                                <input type="tel" id="phone" placeholder="+1 (555) 000-0000" class="w-full bg-dark border border-border rounded-lg px-4 py-3 text-text-primary text-sm placeholder-text-secondary/50 focus:outline-none focus:border-primary transition-colors">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="bg-surface border border-border rounded-xl p-7">
+                        <h2 class="text-text-primary font-semibold text-lg mb-6">Payment Method</h2>
+                        <div class="space-y-3">
+                            <label class="flex items-center gap-4 bg-dark border border-border rounded-lg p-4 cursor-pointer hover:border-primary/30 transition-colors">
+                                <input type="radio" name="payment" value="transfer" checked class="w-4 h-4 accent-primary">
+                                <div>
+                                    <span class="text-text-primary text-sm font-medium">Bank Transfer</span>
+                                    <p class="text-text-secondary text-xs mt-0.5">Transfer to our bank account</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-4 bg-dark border border-border rounded-lg p-4 cursor-pointer hover:border-primary/30 transition-colors">
+                                <input type="radio" name="payment" value="ewallet" class="w-4 h-4 accent-primary">
+                                <div>
+                                    <span class="text-text-primary text-sm font-medium">E-Wallet</span>
+                                    <p class="text-text-secondary text-xs mt-0.5">GoPay, OVO, DANA, ShopeePay</p>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-4 bg-dark border border-border rounded-lg p-4 cursor-pointer hover:border-primary/30 transition-colors">
+                                <input type="radio" name="payment" value="cod" class="w-4 h-4 accent-primary">
+                                <div>
+                                    <span class="text-text-primary text-sm font-medium">Cash on Delivery</span>
+                                    <p class="text-text-secondary text-xs mt-0.5">Pay when you receive your order</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary -->
+                <div class="lg:w-96">
+                    <div class="bg-surface border border-border rounded-xl p-7 sticky top-24">
+                        <h3 class="text-text-primary font-semibold text-lg mb-7">Order Summary</h3>
+                        <div id="checkout-items" class="space-y-4 mb-6"></div>
+                        <div class="border-t border-border pt-5 space-y-3 mb-7">
+                            <div class="flex justify-between text-sm"><span class="text-text-secondary">Subtotal</span><span id="checkout-subtotal" class="text-text-primary">$0.00</span></div>
+                            <div class="flex justify-between text-sm"><span class="text-text-secondary">Shipping</span><span id="checkout-shipping" class="text-text-primary">$0.00</span></div>
+                            <div class="border-t border-border pt-3 flex justify-between"><span class="text-text-primary font-medium">Total</span><span id="checkout-total" class="text-text-primary font-bold text-xl">$0.00</span></div>
+                        </div>
+                        <button onclick="placeOrder()" class="w-full bg-primary text-white font-semibold py-3.5 rounded-xl hover:bg-primary-hover transition-colors">
+                            Place Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-border">
+        <div class="max-w-6xl mx-auto px-6 py-16">
+            <div class="border-t border-border pt-8 mt-0"><p class="text-text-secondary text-sm">© 2026 VAPORIX. All rights reserved.</p></div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        const cart = getCart();
+        if (cart.length === 0) { window.location.href = 'cart.html'; }
+
+        const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+        const shipping = total > 100 ? 0 : 9.99;
+
+        document.getElementById('checkout-items').innerHTML = cart.map(item => `
+            <div class="flex items-center gap-4">
+                <img src="${item.image}" alt="${item.name}" class="w-12 h-12 object-cover rounded-lg flex-shrink-0">
+                <div class="flex-1 min-w-0">
+                    <p class="text-text-primary text-sm font-medium truncate">${item.name}</p>
+                    <p class="text-text-secondary text-xs">Qty: ${item.quantity}</p>
+                </div>
+                <span class="text-text-primary text-sm font-medium">$${(item.price * item.quantity).toFixed(2)}</span>
+            </div>
+        `).join('');
+
+        document.getElementById('checkout-subtotal').textContent = '$' + total.toFixed(2);
+        document.getElementById('checkout-shipping').innerHTML = shipping === 0 ? '<span class="text-emerald-400">FREE</span>' : '$' + shipping.toFixed(2);
+        document.getElementById('checkout-total').textContent = '$' + (total + shipping).toFixed(2);
+
+        function placeOrder() {
+            const name = document.getElementById('fullname').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            if (!name || !address || !phone) { alert('Please fill in all shipping fields.'); return; }
+            localStorage.setItem('vaporix_last_order', JSON.stringify({ items: cart, total: total + shipping, name, address, phone }));
+            localStorage.removeItem('vaporix_cart');
+            window.location.href = 'success.html';
+        }
+    </script>
+</body>
+</html>
