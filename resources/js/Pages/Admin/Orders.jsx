@@ -24,7 +24,11 @@ const itemCount = (o) => o.items.reduce((s, i) => s + i.quantity, 0);
 export default function Orders() {
     const orders = useTable('orders');
     const { showAlert } = useAlert();
-    const [statusFilter, setStatusFilter] = useState('all');
+    // ?status=pending (the dashboard's "Lihat semua" link) opens with that filter
+    const [statusFilter, setStatusFilter] = useState(() => {
+        const s = new URLSearchParams(window.location.search).get('status');
+        return STATUS[s] ? s : 'all';
+    });
     const [sourceFilter, setSourceFilter] = useState('all');
     const [query, setQuery] = useState('');
     const [openId, setOpenId] = useState(null);

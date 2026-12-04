@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * GET /api/admin/sales/summary?from=YYYY-MM-DD&to=YYYY-MM-DD&granularity=day&metric=revenue&compare=previous
+ * GET /api/admin/sales/summary?from=YYYY-MM-DD&to=YYYY-MM-DD&granularity=day&metric=revenue&compare=previous|weekday
  * `from` may be left out for "Semua waktu": it then starts at the first sale and an unfitting granularity is replaced.
  */
 class SalesSummaryController extends Controller
@@ -26,7 +26,7 @@ class SalesSummaryController extends Controller
             'to' => ['required', 'date_format:Y-m-d'],
             'granularity' => ['nullable', Rule::in(SalesSummary::GRANULARITIES)],
             'metric' => ['required', Rule::in(SalesSummary::METRICS)],
-            'compare' => ['nullable', Rule::in(['previous'])],
+            'compare' => ['nullable', Rule::in(['previous', 'weekday'])],
         ]);
 
         $tz = SalesSummary::TZ;
@@ -56,9 +56,9 @@ class SalesSummaryController extends Controller
             throw ValidationException::withMessages(['granularity' => 'Granularitas untuk rentang ini: '.implode(', ', $allowed).'.']);
         }
 
-        $compare = ($v['compare'] ?? null) === 'previous';
+        $compare = $v['compare'] ?? null; // 'weekday' lines up days of the week (daily/hourly charts)
         // `sales:demo` bumps the version so fresh demo data shows up immediately
-        $key = 'sales-summary:'.Cache::get('sales-summary:v', 0).':'.implode('|', [$from->toDateString(), $to->toDateString(), $g, $v['metric'], (int) $compare]);
+        $key = 'sales-summary:'.Cache::get('sales-summary:v', 0).':'.implode('|', [$from->toDateString(), $to->toDateString(), $g, $v['metric'], $compare ?? '-']);
 
         return response()->json(Cache::remember($key, 60, fn () => SalesSummary::build($from, $to, $g, $v['metric'], $compare, $now)));
     }

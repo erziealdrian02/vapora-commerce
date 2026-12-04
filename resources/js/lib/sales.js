@@ -112,11 +112,26 @@ const int = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 });
 const intShort = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
 export const pct = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
 
+// option: shorter text for the metric select, so all controls fit one row from 768px
 export const METRICS = {
-    revenue: { label: 'Pendapatan', full: rupiah, short: rupiahShort },
-    orders: { label: 'Jumlah Order', full: (v) => int.format(v), short: (v) => intShort.format(v), integer: true },
-    aov: { label: 'Rata-rata per Order', full: rupiah, short: rupiahShort },
+    revenue: { label: 'Pendapatan', option: 'Pendapatan', full: rupiah, short: rupiahShort },
+    orders: { label: 'Jumlah Order', option: 'Jumlah order', full: (v) => int.format(v), short: (v) => intShort.format(v), integer: true },
+    aov: { label: 'Rata-rata per Order', option: 'Rata-rata order', full: rupiah, short: rupiahShort },
 };
+
+/**
+ * What a summary was compared with: "kemarin s/d 14:30", "Jumat lalu s/d 14:30", "1 Nov – 4 Nov 2026 s/d 14:30".
+ * compareUntil is set by the server when the comparison stops early to match a running period.
+ */
+export function compareText(d) {
+    if (!d?.compareFrom) return null;
+    const t = today();
+    const one = d.compareFrom === d.compareTo;
+    const range = one && d.compareFrom === addDays(t, -1) ? 'kemarin'
+        : one && d.compareFrom === addDays(t, -7) ? `${DAYS_LONG[weekday(d.compareFrom)]} lalu`
+        : formatRange(d.compareFrom, d.compareTo);
+    return `${range}${d.compareUntil ? ` s/d ${d.compareUntil.slice(11, 16)}` : ''}`;
+}
 
 // Axis top rounded up to 1/2/2.5/5 x 10^n, so the tallest point is not always at 100%
 export function niceScale(max, { steps = 4, integer = false } = {}) {

@@ -44,11 +44,14 @@ Admin page (Barang / Kategori / Merek / User)
   - There is no edit or undo yet. A wrong entry must be corrected with another restock or in Barang.
   - "+ Barang baru" creates a product from inside a restock: `ProductFormDialog` with `restock`. The product is saved with stock 0, and its incoming quantity is pre-filled in the restock list, so the history shows `0 → n`. If the restock is never saved, the product stays at stock 0.
 - **Schema changes to the mock**: bump `VERSION` in `db.js` and add a step in `migrate()`, so browsers that already hold saved data get the new rows without losing edits.
-- Not mocked yet (still hardcoded in the page): WebSettings, the dashboard order list and the "Pending Processing" card. The dashboard "Low Stock Items" card is live from the mock (`stock < 10`).
-- **Exception: dashboard sales use real MySQL, not the mock.** The Sales Overview chart and the "Total Revenue" and "Orders Today" cards call `GET /api/admin/sales/summary` (`Admin/SalesSummaryController`, logic in `app/Sales/SalesSummary.php`), which runs a `GROUP BY` on the MySQL `orders` table. So orders made in the mock POS do **not** show up there.
+- Not mocked yet (still hardcoded in the page): WebSettings. On the dashboard, "Stok Menipis" (`stock < 10`), "Menunggu Diproses" and the "Pesanan Belum Diproses" list (`status: 'pending'`, oldest first) read the mock, the same orders as Pesanan List and POS.
+  - Their "−1 dari kemarin" badges compare with a per-browser daily snapshot in localStorage `lunar_kpi_daily` (no stock or status history exists yet).
+- **Exception: dashboard sales use real MySQL, not the mock.** The "Ringkasan Penjualan" chart and the "Pendapatan" and "Order Hari Ini" cards call `GET /api/admin/sales/summary` (`Admin/SalesSummaryController`, logic in `app/Sales/SalesSummary.php`), which runs a `GROUP BY` on the MySQL `orders` table. So orders made in the mock POS do **not** show up there.
   - Counted as a sale: `status != cancelled`, `payment_status != refunded`, and (`paid` or `completed`). Bucketed by `created_at` in Asia/Jakarta, weeks start Monday, max 120 points, max 5 years, 60 s cache.
   - Dev data: `php artisan sales:demo` writes ~2 years of `DEMO-xxxxxx` orders (refused in production); `--clear` removes them.
   - The granularity rules exist twice: `SalesSummary.php` and `resources/js/lib/sales.js`. Change both (tests: `tests/Unit/SalesSummaryTest.php`).
+  - `compare=previous` shifts calendar ranges by whole months (KPI cards); `compare=weekday` (chart, daily/hourly) shifts by the smallest multiple of 7 days so weekdays line up. While a range includes now, the comparison stops at the same elapsed time and the response's `compareUntil` drives the "s/d 14:30" text.
+  - Daily buckets carry `ma7` (trailing 7-day average; AOV as sum/sum over the window) for the "Rata-rata 7 hari" toggle.
 - Login/auth uses the real MySQL `users` table. The mock `users` table is separate and has no passwords.
 
 **Moving to the real backend later:** add Laravel models/controllers/routes for each table, then replace the bodies of `db.all/insert/update/remove` with API calls. Pages should not need changes.

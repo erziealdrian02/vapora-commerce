@@ -54,4 +54,16 @@ class SalesSummaryTest extends TestCase
         $this->assertSame(['2024-01-01', '2024-12-31'], $prev('2025-01-01', '2025-12-31')); // last year
         $this->assertSame(['2026-12-03', '2026-12-03'], $prev('2026-12-04', '2026-12-04')); // today vs yesterday
     }
+
+    public function test_weekday_range_shifts_by_whole_weeks(): void
+    {
+        $prev = fn ($f, $t) => array_map(fn ($d) => $d->toDateString(), S::previousRange($this->d($f), $this->d($t), 'weekday'));
+
+        $this->assertSame(['2026-10-01', '2026-10-30'], $prev('2026-11-05', '2026-12-04')); // 30 days -> 35 back
+        $this->assertSame(['2026-11-27', '2026-11-27'], $prev('2026-12-04', '2026-12-04')); // Friday vs last Friday
+        $this->assertSame(['2026-11-21', '2026-11-27'], $prev('2026-11-28', '2026-12-04')); // exactly 7 days
+        [$a, $b] = S::previousRange($this->d('2026-11-05'), $this->d('2026-12-04'), 'weekday');
+        $this->assertSame($this->d('2026-11-05')->dayOfWeek, $a->dayOfWeek);
+        $this->assertSame($this->d('2026-12-04')->dayOfWeek, $b->dayOfWeek);
+    }
 }

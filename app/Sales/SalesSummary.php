@@ -131,9 +131,16 @@ class SalesSummary
      * The range to compare against. Ranges that start on the 1st shift by whole months
      * ("Bulan ini" vs the same days last month, "Tahun ini" vs the same span last year);
      * anything else compares with the same number of days right before it.
+     * 'weekday' (used for daily/hourly charts) shifts back by the smallest multiple of 7 days
+     * that clears the range, so Friday lines up with Friday.
      */
-    public static function previousRange(CarbonImmutable $from, CarbonImmutable $to): array
+    public static function previousRange(CarbonImmutable $from, CarbonImmutable $to, string $mode = 'previous'): array
     {
+        if ($mode === 'weekday') {
+            $shift = (int) ceil(self::days($from, $to) / 7) * 7;
+
+            return [$from->subDays($shift), $to->subDays($shift)];
+        }
         if ($from->day !== 1) {
             $pTo = $from->subDay();
 
@@ -151,7 +158,8 @@ class SalesSummary
         return [$from->subMonthsNoOverflow($months), $pTo];
     }
 
-    public static function build(CarbonImmutable $from, CarbonImmutable $to, string $g, string $metric, bool $compare, CarbonImmutable $now): array
+    /** $compare: null (none), 'previous' or 'weekday' (see previousRange). */
+    public static function build(CarbonImmutable $from, CarbonImmutable $to, string $g, string $metric, ?string $compare, CarbonImmutable $now): array
     {
         // Data never goes past now, and the comparison gets the same elapsed time,
         // so a running period is compared like for like.
@@ -170,12 +178,15 @@ class SalesSummary
         ];
 
         if ($compare) {
-            [$pFrom, $pTo] = self::previousRange($from, $to);
+            [$pFrom, $pTo] = self::previousRange($from, $to, $compare);
             $pCut = min($pTo->addDay(), $pFrom->add($from->diff($cut)));
             [$pBuckets, $pSum] = self::series($pFrom, $pTo, $pCut, $g, $metric, $now);
+            $out['compareMode'] = $compare;
             $out['compareFrom'] = $pFrom->toDateString();
             $out['compareTo'] = $pTo->toDateString();
-            $out['compare'] = array_map(fn ($b) => array_diff_key($b, ['isPartial' => 1]), $pBuckets);
+            // Set when the comparison stops early to match a running period ("s/d 14:30")
+            $out['compareUntil'] = $pCut < $pTo->addDay() ? $pCut->toIso8601String() : null;
+            $out['compare'] = array_map(fn ($b) => array_diff_key($b, ['isPartial' => 1, 'ma7' => 1]), $pBuckets);
             $out['compareTotal'] = self::value($pSum, $metric);
             $out['changePct'] = $out['compareTotal'] > 0
                 ? round(($out['total'] - $out['compareTotal']) / $out['compareTotal'], 4)
@@ -195,22 +206,39 @@ class SalesSummary
 
     private static function series(CarbonImmutable $from, CarbonImmutable $to, CarbonImmutable $cut, string $g, string $metric, CarbonImmutable $now): array
     {
-        $rows = self::aggregate($from, $cut, $g);
-        $sum = ['revenue' => 0.0, 'orders' => 0];
+        // Daily series also get a trailing 7-day average, which needs the 6 days before `from`
+        $rows = self::aggregate($g === 'day' ? $from->subDays(6) : $from, $cut, $g);
+        $zero = ['revenue' => 0.0, 'orders' => 0];
+        $sum = $zero;
         $buckets = [];
         foreach (self::starts($from, $to, $g) as $s) {
             if ($s > $now) {
                 break; // future buckets (later hours of today) would read as zero sales
             }
-            $row =$rows[$s->format('Y-m-d H:i:s')] ?? ['revenue' => 0.0, 'orders' => 0];
+            $row = $rows[$s->format('Y-m-d H:i:s')] ?? $zero;
             $sum['revenue'] += $row['revenue'];
             $sum['orders'] += $row['orders'];
-            $buckets[] = [
+            $bucket = [
                 'start' => $s->toIso8601String(),
                 'label' => self::label($s, $g),
                 'value' => self::value($row, $metric),
                 'isPartial' => $s <= $now && self::next($s, $g) > $now,
             ];
+            if ($g === 'day') {
+                $win = $zero;
+                for ($d = $s->subDays(6); $d <= $s; $d = $d->addDay()) {
+                    $r = $rows[$d->format('Y-m-d H:i:s')] ?? $zero;
+                    $win['revenue'] += $r['revenue'];
+                    $win['orders'] += $r['orders'];
+                }
+                // Mean per day for revenue and order count; AOV over the whole window (sum / sum), not a mean of ratios
+                $bucket['ma7'] = match ($metric) {
+                    'revenue' => round($win['revenue'] / 7, 2),
+                    'orders' => round($win['orders'] / 7, 2),
+                    'aov' => self::value($win, 'aov'),
+                };
+            }
+            $buckets[] = $bucket;
         }
 
         return [$buckets, $sum];
