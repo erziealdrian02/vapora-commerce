@@ -75,7 +75,15 @@ Tokens are in `tailwind.config.js`. Use the token names, not hex values.
 | `accent` (magenta `#E255C4`) | **discounts only**: sale price, "30% off" |
 | `text-primary` / `text-secondary` / `text-muted` | the only three text colors |
 
-- No glow, gradients, colored shadows, blurred blobs, `animate-pulse`, `transition-all` or `hover:scale`. The only neon is the logo (`public/img/logo.png`, rendered by `Components/BrandMark.jsx`, which falls back to a crescent if the file is missing).
+- No glow, gradients, colored shadows, blurred blobs, `animate-pulse`, `transition-all` or `hover:scale`. The only neon is the logo.
+
+## Logo system (LUNAR)
+
+- All logo files are hand-built SVG vectors in `public/assets/logos/` (no raster, no embedded images, no fonts; text is paths). They are generated from one source; edit shapes consistently across files.
+- Paths live only in `resources/js/config/brand.js` (`LOGOS`, `LOGO_HEIGHTS`, `BRAND.name/kana`). Render with `<BrandLogo variant size background tone />` (`Components/BrandLogo.jsx`). Never hardcode a logo path in a page.
+  - `variant`: `icon` | `horizontal` | `stacked` | `emblem`; `size`: `sm` | `md` | `lg`; `background`: `dark` (neon) | `light` (ink); `tone`: `white` | `mono` (horizontal only).
+- Placement: storefront navbar = horizontal (icon below `sm`), footer = horizontal lg, admin sidebar = horizontal, admin mobile header = icon, login/register = stacked (`GuestLayout`, default), forgot/reset/confirm/verify = horizontal (`<GuestLayout logo="horizontal">`), Breeze profile nav = horizontal light, POS receipt = monochrome, favicon + boot splash in `app.blade.php` (these two paths are in Blade because it can't import `brand.js`).
+- `BrandMark.jsx` and `ApplicationLogo.jsx` are deprecated wrappers around `BrandLogo`; nothing uses them now.
 - Type: Inter at weights 400/500 (600 at most), JetBrains Mono (`font-mono`) for specs, SKUs and codes. Sentence case. No uppercase tracked labels.
 - Signature details: mono spec readout (`1000mAh · 2ml · 0.8Ω`), cyan corner brackets on the hero spec panel, ルナーベイプ in small muted text.
 - Copy: storefront in English, admin in Indonesian. No exclamation marks, no hype, no claims we can't back up. Confirmed claims: same-day dispatch before 2 PM, 100% authentic, 50K+ vapers, 4.9 rating. "24/7 support" is **not** true.
@@ -86,4 +94,3 @@ Tokens are in `tailwind.config.js`. Use the token names, not hex values.
 - Admin dialogs: `Components/AdminDialog.jsx` (`AdminDialog`, `ConfirmDelete`, `RowActions`, `inputClass`). Don't use `Components/Modal.jsx` in admin; it is the white Breeze modal used by Profile.
 - Simple lookup tables (name + slug + extra fields) use `Components/CatalogTablePage.jsx`. See `Admin/Categories.jsx` and `Admin/Brands.jsx`.
 - Toasts: `useAlert().showAlert(message)`.
-- **Admin sizing is rem-only.** `AdminLayout` puts `admin-compact` on `<html>`. In `app.css`, on 1024–1599px screens with Windows scaling ≥125% (e.g. a 1920px laptop at 150% = 1280 CSS px), the root font drops to 12px, so the admin looks like 75% browser zoom. The storefront is unaffected. Write admin sizes in rem, e.g. `text-[0.6875rem]` or `w-[1.125rem]`, not `text-[11px]`: px values don't scale and end up oversized.
