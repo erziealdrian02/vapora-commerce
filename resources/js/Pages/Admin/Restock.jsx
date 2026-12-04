@@ -1,21 +1,14 @@
 import AdminLayout from '@/Layouts/AdminLayout';
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { db, useTable } from '@/mock/db';
 import { useAlert } from '@/Contexts/AlertContext';
 import AdminDialog, { DialogActions, inputClass, labelClass } from '@/Components/AdminDialog';
+import ProductFormDialog from '@/Components/ProductFormDialog';
+import { fmtDay, num, today } from '@/lib/format';
 
 const MAX_QTY = 100000;
 const LOW_STOCK = 10;
-
-// Local calendar date (YYYY-MM-DD), not UTC, so "today" matches the shop's clock
-const today = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-const fmtDay = (ymd) => new Date(`${ymd}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const fmtTime = (iso) => new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-const num = (n) => n.toLocaleString('id-ID');
 
 export default function Restock() {
     const products = useTable('products');
@@ -31,10 +24,18 @@ export default function Restock() {
     const [note, setNote] = useState('');
     const [confirming, setConfirming] = useState(false);
     const [error, setError] = useState('');
+    const [newProduct, setNewProduct] = useState(null); // {} while the "Barang baru" dialog is open
+    const [justAdded, setJustAdded] = useState(null);
 
-    // History
-    const [dayFilter, setDayFilter] = useState('');
-    const [openId, setOpenId] = useState(null);
+    // New product created from here: show it in the list with its incoming qty pre-filled
+    const onProductCreated = (row, qtyIn) => {
+        setNewProduct(null);
+        setQuery('');
+        setLowOnly(false);
+        setQty((prev) => ({ ...prev, [row.id]: qtyIn > 0 ? String(qtyIn) : '' }));
+        setJustAdded(row.id);
+        showAlert(`${row.name} ditambahkan${qtyIn > 0 ? `, ${num(qtyIn)} unit masuk ke daftar restock` : ''}`);
+    };
 
     const q = query.trim().toLowerCase();
     const visible = products.filter((p) =>
@@ -83,23 +84,9 @@ export default function Restock() {
             db.update('products', i.product_id, { stock: i.stock_after, ...(p?.status === 'out_of_stock' ? { status: 'active' } : {}) });
         });
         setConfirming(false);
-        clearForm();
-        setDayFilter('');
-        setOpenId(receipt.id);
         showAlert(`${receipt.receipt_number}: ${num(totalUnits)} unit masuk`);
+        router.visit(`/admin/restock/history?open=${receipt.id}`);
     };
-
-    // History grouped per day, newest first
-    const shown = receipts.filter((r) => !dayFilter || r.received_at === dayFilter);
-    const days = [...new Set(shown.map((r) => r.received_at))].sort().reverse().map((d) => {
-        const list = shown.filter((r) => r.received_at === d).sort((a, b) => b.created_at.localeCompare(a.created_at));
-        return {
-            day: d,
-            list,
-            units: list.reduce((s, r) => s + r.total_quantity, 0),
-            kinds: new Set(list.flatMap((r) => r.items.map((i) => i.product_id))).size,
-        };
-    });
 
     const chip = (active) => `px-3 h-8 rounded-lg text-xs font-medium whitespace-nowrap border transition-colors ${active ? 'bg-primary/10 border-primary/40 text-primary' : 'bg-dark border-border text-text-secondary hover:text-text-primary'}`;
 
@@ -107,17 +94,19 @@ export default function Restock() {
         <AdminLayout header="Restock Barang">
             <Head title="Admin - Restock" />
 
-            <div className="grid 2xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-6 items-start">
-                {/* New restock */}
-                <section className="bg-surface border border-border rounded-2xl overflow-hidden">
+            <section className="bg-surface border border-border rounded-2xl">
                     <div className="p-4 sm:p-5 border-b border-border flex flex-wrap items-center gap-3 justify-between">
                         <div>
                             <h2 className="text-base font-semibold text-text-primary">Restock baru</h2>
                             <p className="text-xs text-text-muted mt-0.5">Isi jumlah yang masuk. Satu barang atau banyak sekaligus, kosongkan yang tidak datang</p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
-                            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama / SKU" aria-label="Cari barang" className={`${inputClass} w-48`} />
+                            <div className="w-52"><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nama / SKU" aria-label="Cari barang" className={inputClass} /></div>
                             <button type="button" onClick={() => setLowOnly(!lowOnly)} aria-pressed={lowOnly} className={chip(lowOnly)}>Stok &lt; {LOW_STOCK}</button>
+                            <Link href="/admin/restock/history" className="h-10 px-3 inline-flex items-center rounded-lg text-sm text-text-secondary hover:text-text-primary whitespace-nowrap">Riwayat →</Link>
+                            <button type="button" onClick={() => setNewProduct({})} className="h-10 px-3 rounded-lg border border-primary/40 bg-primary/10 text-primary text-sm font-medium hover:bg-primary/20 transition-colors whitespace-nowrap">
+                                + Barang baru
+                            </button>
                         </div>
                     </div>
 
@@ -136,9 +125,16 @@ export default function Restock() {
                                     const n = parsed(p.id);
                                     const bad = n !== 0 && (!Number.isInteger(n) || n < 1 || n > MAX_QTY);
                                     return (
-                                        <tr key={p.id} className={n > 0 && !bad ? 'bg-primary/5' : ''}>
+                                        <tr
+                                            key={p.id}
+                                            ref={p.id === justAdded ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
+                                            className={n > 0 && !bad ? 'bg-primary/5' : ''}
+                                        >
                                             <td className="py-2.5 px-4 sm:px-5">
-                                                <div className="text-text-primary font-medium">{p.name}</div>
+                                                <div className="text-text-primary font-medium">
+                                                    {p.name}
+                                                    {p.id === justAdded && <span className="ml-2 text-[0.6875rem] font-medium px-1.5 py-0.5 rounded border border-primary/40 text-primary">Baru</span>}
+                                                </div>
                                                 <div className="text-text-muted text-xs font-mono">{p.sku ?? '-'}</div>
                                             </td>
                                             <td className={`py-2.5 px-3 text-right tabular-nums ${p.stock < LOW_STOCK ? 'text-amber-400' : 'text-text-secondary'}`}>{num(p.stock)}</td>
@@ -175,7 +171,7 @@ export default function Restock() {
                         </table>
                     </div>
 
-                    <div className="p-4 sm:p-5 border-t border-border bg-dark/40 space-y-4">
+                    <div className="sticky bottom-0 z-10 p-4 sm:p-5 border-t border-border bg-surface/95 backdrop-blur rounded-b-2xl space-y-4">
                         <div className="grid sm:grid-cols-[10rem_1fr] gap-3">
                             <div>
                                 <label htmlFor="rs-date" className={labelClass}>Tanggal masuk</label>
@@ -197,92 +193,15 @@ export default function Restock() {
                             </div>
                         </div>
                     </div>
-                </section>
+            </section>
 
-                {/* History */}
-                <section className="bg-surface border border-border rounded-2xl p-4 sm:p-5">
-                    <div className="flex flex-wrap items-end justify-between gap-3 mb-4">
-                        <div>
-                            <h2 className="text-base font-semibold text-text-primary">Riwayat restock</h2>
-                            <p className="text-xs text-text-muted mt-0.5">Barang masuk per hari</p>
-                        </div>
-                        <div className="flex items-end gap-2">
-                            <div>
-                                <label htmlFor="rs-day" className="block text-xs text-text-muted mb-1">Tanggal</label>
-                                <input id="rs-day" type="date" value={dayFilter} onChange={(e) => setDayFilter(e.target.value)} className={`${inputClass} w-40`} />
-                            </div>
-                            {dayFilter && <button type="button" onClick={() => setDayFilter('')} className="h-10 px-3 rounded-lg text-sm text-text-secondary hover:text-text-primary">Semua</button>}
-                        </div>
-                    </div>
-
-                    <div className="space-y-5">
-                        {days.map(({ day, list, units, kinds }) => (
-                            <div key={day}>
-                                <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 mb-2 border-b border-border">
-                                    <h3 className="text-sm font-medium text-text-primary capitalize">{fmtDay(day)}</h3>
-                                    <p className="text-xs text-text-secondary tabular-nums">
-                                        <span className="text-emerald-400 font-semibold text-sm">+{num(units)} unit</span> · {kinds} jenis barang · {list.length} restock
-                                    </p>
-                                </div>
-                                <div className="space-y-2">
-                                    {list.map((r) => {
-                                        const open = openId === r.id;
-                                        return (
-                                            <div key={r.id} className={`border rounded-xl bg-dark/50 ${open ? 'border-text-muted/40' : 'border-border'}`}>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setOpenId(open ? null : r.id)}
-                                                    aria-expanded={open}
-                                                    aria-controls={`rs-panel-${r.id}`}
-                                                    className="w-full text-left px-3.5 py-3 flex items-center gap-3"
-                                                >
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="font-mono text-sm font-semibold text-text-primary whitespace-nowrap">{r.receipt_number}</span>
-                                                            <span className="text-xs text-text-muted whitespace-nowrap">{fmtTime(r.created_at)} · {r.staff_name}</span>
-                                                        </div>
-                                                        {r.note && <p className="text-xs text-text-secondary mt-0.5 truncate">{r.note}</p>}
-                                                    </div>
-                                                    <div className="text-right shrink-0 tabular-nums">
-                                                        <div className="text-sm font-semibold text-emerald-400">+{num(r.total_quantity)}</div>
-                                                        <div className="text-xs text-text-muted">{r.items.length} barang</div>
-                                                    </div>
-                                                    <svg className={`w-4 h-4 text-text-secondary shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
-                                                </button>
-                                                {open && (
-                                                    <div id={`rs-panel-${r.id}`} className="border-t border-border px-3.5 py-2">
-                                                        <table className="w-full text-sm">
-                                                            <thead>
-                                                                <tr className="text-xs text-text-muted">
-                                                                    <th className="text-left font-medium py-1.5">Barang</th>
-                                                                    <th className="text-right font-medium py-1.5">Masuk</th>
-                                                                    <th className="text-right font-medium py-1.5">Stok</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody className="divide-y divide-border/60">
-                                                                {r.items.map((i) => (
-                                                                    <tr key={i.product_id}>
-                                                                        <td className="py-1.5 text-text-primary">{i.product_name}</td>
-                                                                        <td className="py-1.5 text-right text-emerald-400 tabular-nums">+{num(i.quantity)}</td>
-                                                                        <td className="py-1.5 text-right text-text-secondary tabular-nums whitespace-nowrap">{num(i.stock_before)} → <span className="text-text-primary">{num(i.stock_after)}</span></td>
-                                                                    </tr>
-                                                                ))}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        ))}
-                        {days.length === 0 && (
-                            <p className="py-10 text-center text-sm text-text-secondary">{dayFilter ? `Tidak ada barang masuk pada ${fmtDay(dayFilter)}` : 'Belum ada restock'}</p>
-                        )}
-                    </div>
-                </section>
-            </div>
+            <ProductFormDialog
+                key={newProduct ? 'new' : 'closed'}
+                product={newProduct}
+                restock
+                onClose={() => setNewProduct(null)}
+                onSaved={onProductCreated}
+            />
 
             <AdminDialog show={confirming} onClose={() => setConfirming(false)} title="Simpan restock?">
                 <p className="text-sm text-text-secondary mb-3">

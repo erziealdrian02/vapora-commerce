@@ -40,14 +40,21 @@ const SidebarContent = ({ user, getNavClass, setSidebarOpen }) => (
                 Membuat Pesanan (POS)
             </Link>
 
+            <div className="text-xs font-medium text-text-muted px-3 pt-4 mb-1">Stock</div>
+            {/* exact: /admin/restock must not light up on /admin/restock/history */}
+            <Link href="/admin/restock" className={getNavClass('/admin/restock', true)} onClick={() => setSidebarOpen && setSidebarOpen(false)}>
+                <svg className="w-[1.125rem] h-[1.125rem] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" /></svg>
+                Restock
+            </Link>
+            <Link href="/admin/restock/history" className={getNavClass('/admin/restock/history')} onClick={() => setSidebarOpen && setSidebarOpen(false)}>
+                <svg className="w-[1.125rem] h-[1.125rem] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                Riwayat Restock
+            </Link>
+
             <div className="text-xs font-medium text-text-muted px-3 pt-4 mb-1">Catalog</div>
             <Link href="/admin/products" className={getNavClass('/admin/products')} onClick={() => setSidebarOpen && setSidebarOpen(false)}>
                 <svg className="w-[1.125rem] h-[1.125rem] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
                 Barang
-            </Link>
-            <Link href="/admin/restock" className={getNavClass('/admin/restock')} onClick={() => setSidebarOpen && setSidebarOpen(false)}>
-                <svg className="w-[1.125rem] h-[1.125rem] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0 0l-4-4m4 4l4-4" /></svg>
-                Restock
             </Link>
             <Link href="/admin/categories" className={getNavClass('/admin/categories')} onClick={() => setSidebarOpen && setSidebarOpen(false)}>
                 <svg className="w-[1.125rem] h-[1.125rem] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
@@ -96,9 +103,9 @@ export default function AdminLayout({ header, children }) {
         return () => document.documentElement.classList.remove('admin-compact');
     }, []);
 
-    const getNavClass = (path) => {
+    const getNavClass = (path, exact = false) => {
         const currentPath = window.location.pathname;
-        const isActive = currentPath === path || (path !== '/dashboard' && currentPath.startsWith(path));
+        const isActive = currentPath === path || (!exact && path !== '/dashboard' && currentPath.startsWith(path));
         return `flex items-center gap-3 px-3 h-9 rounded-lg text-sm whitespace-nowrap transition-colors duration-200 ${
             isActive 
             ? 'bg-primary text-on-primary font-medium' 

@@ -36,12 +36,13 @@ Admin page (Barang / Kategori / Merek / User)
   - Money math is done in cents.
 - **Receipt printing**: `PrintArea` portals a copy of the receipt to `<body>`, and the `@media print` rule in `app.css` hides everything else. Always print through `printReceipt()`, never a bare `window.print()`: it measures the receipt and sets `@page { size: 80mm <height>mm }`, so the paper fits the receipt instead of A4. The print copy therefore stays rendered off-screen (`left: -10000px`) rather than `display: none`. Paper width is 58 or 80 mm (per-device `localStorage` key `pos_paper`). For printing with no dialog, run Chrome with `--kiosk-printing` and set the thermal printer as the default.
 - **Pesanan List** (`Admin/Orders.jsx`) reads the same `orders` table: online and POS orders. Each row is an accordion showing items, totals, payment, shipping or cashier details, status and payment-status selects, and a receipt reprint for paid orders. The seed has 5 sample online orders.
-- **Restock** (`Admin/Restock.jsx`, route `/admin/restock`) records goods received into `stock_receipts`. Rows have `items` inlined, matching the SQL tables `stock_receipts` + `stock_receipt_items`.
+- **Restock** lives in its own sidebar group, **Stock**, as two pages. Restock (`Admin/Restock.jsx`, `/admin/restock`) is the form only, with a sticky save bar. Riwayat Restock (`Admin/RestockHistory.jsx`, `/admin/restock/history`) is the history only. After saving, the form redirects to `/admin/restock/history?open=<id>`. The nav uses `getNavClass(path, exact)` so the two links don't both light up. Restock records goods received into `stock_receipts`. Rows have `items` inlined, matching the SQL tables `stock_receipts` + `stock_receipt_items`.
   - Each receipt holds one or many products with a quantity each, numbered `RST-YYYYMMDD-0001` per received date.
   - Saving adds the quantities to `products.stock`. An `out_of_stock` product goes back to `active`.
   - Each item stores `stock_before`/`stock_after` for audit.
   - History is grouped per day with the total units received.
   - There is no edit or undo yet. A wrong entry must be corrected with another restock or in Barang.
+  - "+ Barang baru" creates a product from inside a restock: `ProductFormDialog` with `restock`. The product is saved with stock 0, and its incoming quantity is pre-filled in the restock list, so the history shows `0 → n`. If the restock is never saved, the product stays at stock 0.
 - **Schema changes to the mock**: bump `VERSION` in `db.js` and add a step in `migrate()`, so browsers that already hold saved data get the new rows without losing edits.
 - Not mocked yet (still hardcoded in the page): WebSettings, the dashboard order list and the "Pending Processing" card. The dashboard "Low Stock Items" card is live from the mock (`stock < 10`).
 - **Exception: dashboard sales use real MySQL, not the mock.** The Sales Overview chart and the "Total Revenue" and "Orders Today" cards call `GET /api/admin/sales/summary` (`Admin/SalesSummaryController`, logic in `app/Sales/SalesSummary.php`), which runs a `GROUP BY` on the MySQL `orders` table. So orders made in the mock POS do **not** show up there.
@@ -98,5 +99,6 @@ Tokens are in `tailwind.config.js`. Use the token names, not hex values.
 ## Code conventions
 
 - Admin dialogs: `Components/AdminDialog.jsx` (`AdminDialog`, `ConfirmDelete`, `RowActions`, `inputClass`). Don't use `Components/Modal.jsx` in admin; it is the white Breeze modal used by Profile.
+- The add/edit product form is `Components/ProductFormDialog.jsx`, shared by Barang and Restock. Change product fields there, not in the pages. Remount it with a `key` when the product changes.
 - Simple lookup tables (name + slug + extra fields) use `Components/CatalogTablePage.jsx`. See `Admin/Categories.jsx` and `Admin/Brands.jsx`.
 - Toasts: `useAlert().showAlert(message)`.
