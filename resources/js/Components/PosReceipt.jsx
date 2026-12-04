@@ -65,9 +65,12 @@ export function PrintArea({ order, paper }) {
  * Print with the paper sized to the receipt itself (e.g. 80mm x 98mm) instead of A4.
  * Chrome takes the page size from @page, so we measure the rendered receipt and write that rule just before printing.
  */
-export function printReceipt() {
+export async function printReceipt() {
     const el = document.querySelector('#print-area .pos-receipt');
     if (!el) return;
+    // On the first print of a session the logo SVG may still be loading and would print blank
+    const logo = el.querySelector('img');
+    if (logo && !logo.complete) await logo.decode().catch(() => {});
     const mm = (px) => (px * 25.4) / 96; // CSS px are 96 per inch
     const width = Math.round(mm(el.offsetWidth)); // 58 or 80
     const height = Math.ceil(mm(el.offsetHeight)) + 2; // +2mm so rounding never spills onto a second page
