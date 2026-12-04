@@ -57,6 +57,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/products', function () { return Inertia::render('Admin/Products'); })->name('products');
         Route::get('/categories', function () { return Inertia::render('Admin/Categories'); })->name('categories');
         Route::get('/brands', function () { return Inertia::render('Admin/Brands'); })->name('brands');
+        Route::get('/restock', function () { return Inertia::render('Admin/Restock'); })->name('restock');
         Route::get('/users', function () { return Inertia::render('Admin/Users'); })->name('users');
     });
 });

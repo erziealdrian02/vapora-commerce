@@ -576,6 +576,49 @@ CREATE TABLE `failed_jobs` (
     UNIQUE KEY `failed_jobs_uuid_unique` (`uuid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ============================================================
+-- 28. TABEL STOCK_RECEIPTS (Restock / Barang Masuk)
+-- ============================================================
+-- Satu baris = satu kali restock (bisa banyak barang sekaligus).
+-- Nomor: RST-YYYYMMDD-0001, urut per tanggal masuk.
+-- ============================================================
+DROP TABLE IF EXISTS `stock_receipts`;
+CREATE TABLE `stock_receipts` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `receipt_number` VARCHAR(50) NOT NULL,
+    `received_at` DATE NOT NULL COMMENT 'Tanggal barang masuk',
+    `staff_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'Petugas yang mencatat',
+    `note` TEXT NULL DEFAULT NULL COMMENT 'Supplier, no. surat jalan, dll',
+    `total_quantity` INT UNSIGNED NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `stock_receipts_receipt_number_unique` (`receipt_number`),
+    KEY `stock_receipts_received_at_index` (`received_at`),
+    KEY `stock_receipts_staff_id_foreign` (`staff_id`),
+    CONSTRAINT `stock_receipts_staff_id_foreign` FOREIGN KEY (`staff_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 29. Detail barang per restock (stok sebelum/sesudah untuk audit)
+DROP TABLE IF EXISTS `stock_receipt_items`;
+CREATE TABLE `stock_receipt_items` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `stock_receipt_id` BIGINT UNSIGNED NOT NULL,
+    `product_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `product_name` VARCHAR(255) NOT NULL COMMENT 'Snapshot nama produk',
+    `sku` VARCHAR(50) NULL DEFAULT NULL COMMENT 'Snapshot SKU',
+    `quantity` INT UNSIGNED NOT NULL,
+    `stock_before` INT NOT NULL,
+    `stock_after` INT NOT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `stock_receipt_items_stock_receipt_id_foreign` (`stock_receipt_id`),
+    KEY `stock_receipt_items_product_id_foreign` (`product_id`),
+    CONSTRAINT `stock_receipt_items_stock_receipt_id_foreign` FOREIGN KEY (`stock_receipt_id`) REFERENCES `stock_receipts` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `stock_receipt_items_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- 27. Migrations (Laravel internal)
 DROP TABLE IF EXISTS `migrations`;
 CREATE TABLE `migrations` (
@@ -679,6 +722,17 @@ INSERT INTO `about_sections` (`title`, `subtitle`, `content`, `sort_order`, `is_
 INSERT INTO `contact_channels` (`type`, `value`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
 ('email', 'support@vaporix.com', 1, TRUE, NOW(), NOW()),
 ('phone', '+62 812-3456-7890', 2, TRUE, NOW(), NOW());
+
+-- Contoh restock (stock_after = stok di seed produk)
+INSERT INTO `stock_receipts` (`receipt_number`, `received_at`, `staff_id`, `note`, `total_quantity`, `created_at`, `updated_at`) VALUES
+('RST-20261201-0001', '2026-12-01', 1, 'Kiriman distributor Smok & ElfBar', 80, '2026-12-01 10:15:00', '2026-12-01 10:15:00'),
+('RST-20261203-0001', '2026-12-03', 1, 'Restock GeekVape', 22, '2026-12-03 14:40:00', '2026-12-03 14:40:00');
+
+INSERT INTO `stock_receipt_items` (`stock_receipt_id`, `product_id`, `product_name`, `sku`, `quantity`, `stock_before`, `stock_after`, `created_at`, `updated_at`) VALUES
+(1, 1, 'Nebula X Pro', 'PRD-001', 20, 25, 45, '2026-12-01 10:15:00', '2026-12-01 10:15:00'),
+(1, 3, 'Neon Drift 5000', 'PRD-003', 60, 60, 120, '2026-12-01 10:15:00', '2026-12-01 10:15:00'),
+(2, 6, 'Storm Breaker Kit', 'PRD-006', 10, 15, 25, '2026-12-03 14:40:00', '2026-12-03 14:40:00'),
+(2, 4, 'Quantum Coil RDA', 'PRD-004', 12, 18, 30, '2026-12-03 14:40:00', '2026-12-03 14:40:00');
 
 -- Coupon Sample
 INSERT INTO `coupons` (`code`, `description`, `type`, `value`, `is_active`, `created_at`, `updated_at`) VALUES

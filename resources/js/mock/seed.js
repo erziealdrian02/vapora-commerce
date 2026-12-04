@@ -89,4 +89,22 @@ const orders = [
     onlineOrder(5, 'ORD-2026-X9T6', '2026-03-28T11:05:00+07:00', { name: 'Agus Pratama', phone: '+62 896-3344-5566', address: 'Jl. Malioboro No. 3, Yogyakarta' }, [[3, 1]], 12000, 'ewallet', 'unpaid', 'cancelled'),
 ];
 
-export default { brands, categories, products, users, orders };
+// stock_receipts + stock_receipt_items (restock history). `items` inlines stock_receipt_items.
+// stock_after equals the seeded product stock, so the samples line up with the catalog above.
+const restock = (id, number, date, time, note, lines) => {
+    const items = lines.map(([pid, qty]) => {
+        const p = byId[pid];
+        return { product_id: pid, product_name: p.name, sku: p.sku, quantity: qty, stock_before: p.stock - qty, stock_after: p.stock };
+    });
+    const at = new Date(`${date}T${time}:00+07:00`).toISOString();
+    return {
+        id, receipt_number: number, received_at: date, staff_id: 1, staff_name: 'Admin Vaporix', note,
+        total_quantity: items.reduce((s, i) => s + i.quantity, 0), items, created_at: at, updated_at: at,
+    };
+};
+const stock_receipts = [
+    restock(1, 'RST-20261201-0001', '2026-12-01', '10:15', 'Kiriman distributor Smok & ElfBar', [[1, 20], [3, 60]]),
+    restock(2, 'RST-20261203-0001', '2026-12-03', '14:40', 'Restock GeekVape', [[6, 10], [4, 12]]),
+];
+
+export default { brands, categories, products, users, orders, stock_receipts };

@@ -1,4 +1,5 @@
 import BrandLogo from '@/Components/BrandLogo';
+import { BRAND } from '@/config/brand';
 import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
@@ -18,8 +19,8 @@ export default function AuthenticatedLayout({ header, children }) {
                     <div className="flex h-16 justify-between">
                         <div className="flex">
                             <div className="flex shrink-0 items-center">
-                                <Link href="/">
-                                    <BrandLogo variant="horizontal" size="md" background="light" />
+                                <Link href="/" aria-label={`${BRAND.name}, home`}>
+                                    <BrandLogo variant="horizontal" size="md" background="light" alt="" />
                                 </Link>
                             </div>
 
