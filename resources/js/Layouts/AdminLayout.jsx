@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import BrandMark from '@/Components/BrandMark';
 import { Link, usePage } from '@inertiajs/react';
+import { db } from '@/mock/db';
+import { useAlert } from '@/Contexts/AlertContext';
+import AdminDialog, { DialogActions } from '@/Components/AdminDialog';
 
 const SidebarContent = ({ user, getNavClass, setSidebarOpen }) => (
     <>
@@ -79,6 +82,8 @@ const SidebarContent = ({ user, getNavClass, setSidebarOpen }) => (
 export default function AdminLayout({ header, children }) {
     const user = usePage().props.auth.user || { name: 'Admin Vaporix', email: 'admin@vaporix.test' };
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [confirmReset, setConfirmReset] = useState(false);
+    const { showAlert } = useAlert();
 
     const getNavClass = (path) => {
         const currentPath = window.location.pathname;
@@ -124,6 +129,9 @@ export default function AdminLayout({ header, children }) {
                     </div>
 
                     <div className="flex items-center gap-4 shrink-0">
+                        <button onClick={() => setConfirmReset(true)} className="text-sm font-medium text-text-secondary hover:text-text-primary hidden sm:block border-r border-border pr-4">
+                            Reset data mock
+                        </button>
                         <Link href="/" className="text-sm font-medium text-text-secondary hover:text-text-primary hidden sm:block border-r border-border pr-4">
                             Lihat Website
                         </Link>
@@ -138,6 +146,11 @@ export default function AdminLayout({ header, children }) {
                     {children}
                 </main>
             </div>
+
+            <AdminDialog show={confirmReset} onClose={() => setConfirmReset(false)} title="Reset data mock?">
+                <p className="text-sm text-text-secondary">Semua perubahan barang, kategori, merek dan user di browser ini dikembalikan ke data awal dari seed SQL.</p>
+                <DialogActions onCancel={() => setConfirmReset(false)} submitLabel="Reset" danger onSubmit={() => { db.reset(); setConfirmReset(false); showAlert('Data mock dikembalikan ke awal'); }} />
+            </AdminDialog>
         </div>
     );
 }

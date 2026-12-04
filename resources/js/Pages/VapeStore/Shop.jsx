@@ -2,18 +2,12 @@ import { Head, Link } from '@inertiajs/react';
 import { useState, useMemo } from 'react';
 import VapeStoreLayout from '@/Layouts/VapeStoreLayout';
 import ProductCard from '@/Components/ProductCard';
-import { products } from '@/data/products';
-
-const CATEGORIES = [
-    "Pod System",
-    "Box Mod",
-    "Disposable",
-    "Sub-Ohm Kit",
-    "RDA",
-    "AIO System"
-];
+import { useStoreProducts } from '@/mock/db';
 
 export default function Shop() {
+    const products = useStoreProducts();
+    // Only categories that currently have products, so the filter never lists empty ones
+    const CATEGORIES = [...new Set(products.map((p) => p.category))];
     const [selectedCategories, setSelectedCategories] = useState([]);
     const [priceMin, setPriceMin] = useState('');
     const [priceMax, setPriceMax] = useState('');
@@ -64,7 +58,7 @@ export default function Shop() {
         else if (sortBy === 'name') result.sort((a, b) => a.name.localeCompare(b.name));
 
         return result;
-    }, [selectedCategories, priceMin, priceMax, sortBy]);
+    }, [products, selectedCategories, priceMin, priceMax, sortBy]);
 
     return (
         <VapeStoreLayout>

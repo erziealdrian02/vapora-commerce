@@ -1,10 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import VapeStoreLayout from '@/Layouts/VapeStoreLayout';
 import CompactProductCard from '@/Components/CompactProductCard';
-import { products } from '@/data/products';
-
-const heroProduct = products[0];
-const featuredProducts = products.slice(0, 6);
+import { useStoreProducts } from '@/mock/db';
 
 // Soft edge so the photo's own backdrop melts into the panel instead of showing a hard square
 const photoMask = {
@@ -35,6 +32,9 @@ const reasons = [
 ];
 
 export default function Index() {
+    const products = useStoreProducts();
+    const heroProduct = products[0];
+    const featuredProducts = products.slice(0, 6);
     return (
         <VapeStoreLayout>
             <Head title="Pod systems, box mods and RDAs" />
@@ -54,10 +54,11 @@ export default function Index() {
                         </p>
                         <div className="mt-10 flex flex-wrap gap-3">
                             <Link href="/shop" className={btnPrimary}>Shop devices</Link>
-                            <Link href={`/product/${heroProduct.id}`} className={btnSecondary}>View {heroProduct.name}</Link>
+                            {heroProduct && <Link href={`/product/${heroProduct.id}`} className={btnSecondary}>View {heroProduct.name}</Link>}
                         </div>
                     </div>
 
+                    {heroProduct && (
                     <Link
                         href={`/product/${heroProduct.id}`}
                         className="relative block aspect-[5/4] lg:aspect-auto lg:h-[520px] rounded-2xl border border-border bg-deep overflow-hidden"
@@ -85,6 +86,7 @@ export default function Index() {
                             </p>
                         </div>
                     </Link>
+                    )}
                 </div>
             </section>
 

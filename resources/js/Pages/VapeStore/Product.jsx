@@ -4,13 +4,14 @@ import VapeStoreLayout from '@/Layouts/VapeStoreLayout';
 import ProductCard from '@/Components/ProductCard';
 import { useCart } from '@/Contexts/CartContext';
 import { useAlert } from '@/Contexts/AlertContext';
-import { products } from '@/data/products';
+import { useStoreProducts } from '@/mock/db';
 
 export default function Product({ productId }) {
     const { addToCart } = useCart();
     const { showAlert } = useAlert();
-    const product = products.find(p => p.id === parseInt(productId)) || products[0];
-    const relatedProducts = products.filter(p => p.id !== product.id).slice(0, 4);
+    const products = useStoreProducts();
+    const product = products.find(p => p.id === parseInt(productId));
+    const relatedProducts = products.filter(p => p.id !== product?.id).slice(0, 4);
     
     const [quantity, setQuantity] = useState(1);
     const [activeImageHue, setActiveImageHue] = useState(0);
@@ -18,6 +19,20 @@ export default function Product({ productId }) {
     const changeQuantity = (delta) => {
         setQuantity(prev => Math.max(1, prev + delta));
     };
+
+    // Deleted or drafted in admin (mock DB)
+    if (!product) {
+        return (
+            <VapeStoreLayout>
+                <Head title="Product not found" />
+                <div className="max-w-6xl mx-auto px-6 pt-32 pb-24">
+                    <h1 className="text-2xl font-medium text-text-primary">Product not found</h1>
+                    <p className="mt-2 text-text-secondary text-sm">It may have been removed or is no longer available</p>
+                    <Link href="/shop" className="inline-flex items-center h-10 px-4 mt-6 rounded-lg bg-raised border border-border text-text-primary text-sm font-medium hover:bg-border transition-colors">Back to shop</Link>
+                </div>
+            </VapeStoreLayout>
+        );
+    }
 
     const handleAddToCart = () => {
         addToCart(product, quantity);
