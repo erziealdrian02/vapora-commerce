@@ -2,12 +2,13 @@ import { Head, Link, router } from '@inertiajs/react';
 import VapeStoreLayout from '@/Layouts/VapeStoreLayout';
 import { useCart } from '@/Contexts/CartContext';
 import { useAlert } from '@/Contexts/AlertContext';
+import { rupiah } from '@/lib/money';
 
 export default function Cart() {
     const { cart, updateQuantity, removeFromCart, getCartTotal } = useCart();
     const { showAlert } = useAlert();
     const subtotal = getCartTotal();
-    const shipping = subtotal > 100 || subtotal === 0 ? 0 : 9.99;
+    const shipping = subtotal >= 500000 || subtotal === 0 ? 0 : 15000;
     const grandTotal = subtotal + shipping;
 
     const handleUpdateQuantity = (id, delta, currentQty) => {
@@ -48,7 +49,7 @@ export default function Cart() {
                                         <img src={item.image} alt={item.name} className="w-20 h-20 object-cover rounded-lg flex-shrink-0" />
                                         <div className="flex-1 min-w-0 flex flex-col justify-center">
                                             <h3 className="text-text-primary font-semibold truncate">{item.name}</h3>
-                                            <p className="text-text-secondary text-sm mt-0.5">${item.price.toFixed(2)} each</p>
+                                            <p className="text-text-secondary text-sm mt-0.5">{rupiah(item.price)} each</p>
                                         </div>
                                         <div className="flex items-center gap-5 w-full sm:w-auto justify-between sm:justify-end mt-4 sm:mt-0">
                                             <div className="flex items-center border border-border rounded-lg overflow-hidden shrink-0">
@@ -57,7 +58,7 @@ export default function Cart() {
                                                 <button onClick={() => handleUpdateQuantity(item.id, 1, item.quantity)} className="px-3 py-2 text-text-secondary hover:text-text-primary hover:bg-dark transition-colors text-sm">+</button>
                                             </div>
                                             <span className="text-text-primary font-semibold min-w-[70px] text-right shrink-0">
-                                                ${(item.price * item.quantity).toFixed(2)}
+                                                {rupiah((item.price * item.quantity))}
                                             </span>
                                             <button 
                                                 onClick={() => {
@@ -81,20 +82,20 @@ export default function Cart() {
                                     <div className="space-y-4 mb-7">
                                         <div className="flex justify-between text-sm">
                                             <span className="text-text-secondary">Subtotal</span>
-                                            <span className="text-text-primary">${subtotal.toFixed(2)}</span>
+                                            <span className="text-text-primary">{rupiah(subtotal)}</span>
                                         </div>
                                         <div className="flex justify-between text-sm">
                                             <span className="text-text-secondary">Shipping</span>
                                             <span className="text-text-primary">
-                                                {shipping === 0 ? <span className="text-emerald-400">FREE</span> : `$${shipping.toFixed(2)}`}
+                                                {shipping === 0 ? <span className="text-emerald-400">FREE</span> : rupiah(shipping)}
                                             </span>
                                         </div>
                                         {shipping > 0 && (
-                                            <p className="text-xs text-text-secondary">Free shipping on orders over $100</p>
+                                            <p className="text-xs text-text-secondary">Free shipping on orders over Rp 500.000</p>
                                         )}
                                         <div className="border-t border-border pt-4 flex justify-between mt-4">
                                             <span className="text-text-primary font-medium">Total</span>
-                                            <span className="text-text-primary font-bold text-xl">${grandTotal.toFixed(2)}</span>
+                                            <span className="text-text-primary font-bold text-xl">{rupiah(grandTotal)}</span>
                                         </div>
                                     </div>
                                     

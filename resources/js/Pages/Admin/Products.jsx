@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { db, useTable } from '@/mock/db';
 import { useAlert } from '@/Contexts/AlertContext';
 import AdminDialog, { ConfirmDelete, DialogActions, RowActions, inputClass, labelClass, slugify } from '@/Components/AdminDialog';
+import { rupiah } from '@/lib/money';
 
 const STATUS = {
     active: { label: 'Active', cls: 'bg-emerald-400/10 text-emerald-400' },
@@ -46,8 +47,8 @@ export default function Products() {
         const original = form.original_price === '' ? null : Number(form.original_price);
         const stock = Number(form.stock);
         if (!form.name.trim()) return setError('Nama barang wajib diisi');
-        if (form.price === '' || !(price >= 0)) return setError('Harga harus angka 0 atau lebih');
-        if (original !== null && !(original > price)) return setError('Harga coret harus lebih besar dari harga jual');
+        if (form.price === '' || !Number.isInteger(price) || price < 0) return setError('Harga harus rupiah bulat, 0 atau lebih');
+        if (original !== null && (!Number.isInteger(original) || !(original > price))) return setError('Harga coret harus rupiah bulat dan lebih besar dari harga jual');
         if (!Number.isInteger(stock) || stock < 0) return setError('Stok harus bilangan bulat 0 atau lebih');
         const sku = form.sku.trim();
         if (sku && products.some((p) => p.sku === sku && p.id !== form.id)) return setError(`SKU ${sku} sudah dipakai`);
@@ -113,8 +114,8 @@ export default function Products() {
                                         <div className="text-xs text-text-muted">{nameOf(brands, p.brand_id)}</div>
                                     </td>
                                     <td className="py-4 px-6 text-right tabular-nums">
-                                        <div className="text-sm font-medium text-text-primary">${Number(p.price).toFixed(2)}</div>
-                                        {p.original_price && <div className="text-xs text-text-muted line-through">${Number(p.original_price).toFixed(2)}</div>}
+                                        <div className="text-sm font-medium text-text-primary">{rupiah(p.price)}</div>
+                                        {p.original_price && <div className="text-xs text-text-muted line-through">{rupiah(p.original_price)}</div>}
                                     </td>
                                     <td className={`py-4 px-6 text-right text-sm tabular-nums ${p.stock < 10 ? 'text-amber-400' : 'text-text-primary'}`}>{p.stock}</td>
                                     <td className="py-4 px-6">
@@ -157,8 +158,8 @@ export default function Products() {
                                 {brands.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                             </select>
                         </div>
-                        <div><label className={labelClass} htmlFor="p-price">Harga jual ($)</label><input id="p-price" type="number" step="0.01" min="0" className={inputClass} value={form.price} onChange={set('price')} required /></div>
-                        <div><label className={labelClass} htmlFor="p-orig">Harga coret ($)</label><input id="p-orig" type="number" step="0.01" min="0" className={inputClass} value={form.original_price} onChange={set('original_price')} placeholder="Kosongkan jika tidak diskon" /></div>
+                        <div><label className={labelClass} htmlFor="p-price">Harga jual (Rp)</label><input id="p-price" type="number" step="1000" min="0" className={inputClass} value={form.price} onChange={set('price')} required /></div>
+                        <div><label className={labelClass} htmlFor="p-orig">Harga coret (Rp)</label><input id="p-orig" type="number" step="1000" min="0" className={inputClass} value={form.original_price} onChange={set('original_price')} placeholder="Kosongkan jika tidak diskon" /></div>
                         <div><label className={labelClass} htmlFor="p-stock">Stok</label><input id="p-stock" type="number" step="1" min="0" className={inputClass} value={form.stock} onChange={set('stock')} required /></div>
                         <div>
                             <label className={labelClass} htmlFor="p-status">Status</label>

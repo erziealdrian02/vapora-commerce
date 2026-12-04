@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { rupiah } from '@/lib/money';
 
 export default function ProductCard({ product }) {
     return (
@@ -19,14 +20,15 @@ export default function ProductCard({ product }) {
                     <Stars rating={product.rating} />
                     <span className="text-text-muted text-xs ml-1.5 tabular-nums">{product.rating} ({product.reviews})</span>
                 </div>
-                <div className="flex items-center justify-between mt-4">
-                    <div className="flex items-baseline gap-2 tabular-nums">
-                        <span className={`font-medium text-lg ${product.originalPrice ? 'text-accent' : 'text-text-primary'}`}>${product.price.toFixed(2)}</span>
+                <div className="flex items-end justify-between gap-3 mt-4">
+                    {/* Stacked: rupiah amounts are too long to sit side by side with the button */}
+                    <div className="flex flex-col min-w-0 tabular-nums">
                         {product.originalPrice && (
-                            <span className="text-text-muted line-through text-sm">${product.originalPrice.toFixed(2)}</span>
+                            <span className="text-text-muted line-through text-xs">{rupiah(product.originalPrice)}</span>
                         )}
+                        <span className={`font-medium text-lg ${product.originalPrice ? 'text-accent' : 'text-text-primary'}`}>{rupiah(product.price)}</span>
                     </div>
-                    <Link href={`/product/${product.id}`} className="bg-raised border border-border text-text-primary px-4 h-9 inline-flex items-center rounded-lg text-sm font-medium hover:bg-border transition-colors">
+                    <Link href={`/product/${product.id}`} className="shrink-0 bg-raised border border-border text-text-primary px-4 h-9 inline-flex items-center rounded-lg text-sm font-medium hover:bg-border transition-colors">
                         View
                     </Link>
                 </div>

@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { rupiah } from '@/lib/money';
 
 export default function CompactProductCard({ product }) {
     return (
@@ -16,9 +17,9 @@ export default function CompactProductCard({ product }) {
                 <h3 className="text-text-primary font-medium text-sm mt-1 truncate">{product.name}</h3>
                 <p className="font-mono text-xs text-text-secondary mt-2 truncate">{product.specs.slice(0, 2).join(' · ')}</p>
                 <div className="flex items-baseline gap-2 mt-3 tabular-nums">
-                    <span className={`text-sm font-medium ${product.originalPrice ? 'text-accent' : 'text-text-primary'}`}>${product.price.toFixed(2)}</span>
+                    <span className={`text-sm font-medium ${product.originalPrice ? 'text-accent' : 'text-text-primary'}`}>{rupiah(product.price)}</span>
                     {product.originalPrice && (
-                        <span className="text-text-muted line-through text-xs">${product.originalPrice.toFixed(2)}</span>
+                        <span className="text-text-muted line-through text-xs">{rupiah(product.originalPrice)}</span>
                     )}
                 </div>
             </div>

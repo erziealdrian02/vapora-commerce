@@ -1,14 +1,15 @@
-import ApplicationLogo from '@/Components/ApplicationLogo';
-import BrandMark from '@/Components/BrandMark';
+import BrandLogo from '@/Components/BrandLogo';
+import { BRAND } from '@/config/brand';
 import { Link } from '@inertiajs/react';
 
-export default function GuestLayout({ children }) {
+// logo: 'stacked' (login, register) or 'horizontal' (password and email screens)
+export default function GuestLayout({ children, logo = 'stacked' }) {
     return (
         <div className="flex min-h-screen flex-col items-center bg-dark pt-6 sm:justify-center sm:pt-0">
             <div>
-                <Link href="/" className="flex items-center gap-2.5">
-                    <BrandMark className="w-10 h-10" />
-                    <span className="text-2xl font-semibold text-text-primary">Lunar Vape</span>
+                <Link href="/" aria-label={`${BRAND.name}, home`} className="block">
+                    <BrandLogo variant={logo} size={logo === 'stacked' ? 'md' : 'lg'} alt="" className="sm:hidden" />
+                    <BrandLogo variant={logo} size="lg" alt="" className="hidden sm:block" />
                 </Link>
             </div>
 

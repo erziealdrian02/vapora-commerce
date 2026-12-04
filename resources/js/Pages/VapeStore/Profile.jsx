@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import VapeStoreLayout from '@/Layouts/VapeStoreLayout';
+import { rupiah } from '@/lib/money';
 
 export default function Profile({ auth }) {
     // Dummy Data for Orders
@@ -9,27 +10,27 @@ export default function Profile({ auth }) {
             id: 'ORD-2026-X9T2',
             date: '2026-03-25',
             status: 'completed', // completed, shipping, processing, unpaid
-            total: 129.99,
+            total: 749000,
             items: [
-                { name: 'Cyber Pulse 220W', qty: 1, img: '/img/product-boxmod.png', price: 129.99 }
+                { name: 'Cyber Pulse 220W', qty: 1, img: '/img/product-boxmod.png', price: 749000 }
             ]
         },
         {
             id: 'ORD-2026-K1B7',
             date: '2026-03-29',
             status: 'shipping', 
-            total: 39.98,
+            total: 198000,
             items: [
-                { name: 'Neon Drift 5000', qty: 2, img: '/img/product-disposable.png', price: 19.99 }
+                { name: 'Neon Drift 5000', qty: 2, img: '/img/product-disposable.png', price: 99000 }
             ]
         },
         {
             id: 'ORD-2026-M8Q4',
             date: '2026-03-31',
             status: 'unpaid', 
-            total: 49.99,
+            total: 289000,
             items: [
-                { name: 'Nebula X Pro', qty: 1, img: '/img/product-pod.png', price: 49.99 }
+                { name: 'Nebula X Pro', qty: 1, img: '/img/product-pod.png', price: 289000 }
             ]
         }
     ]);
@@ -143,10 +144,10 @@ export default function Profile({ auth }) {
                                                             </div>
                                                             <div className="flex-1">
                                                                 <h4 className="text-text-primary text-sm font-semibold">{item.name}</h4>
-                                                                <p className="text-text-secondary text-xs mt-1">{item.qty} x ${item.price.toFixed(2)}</p>
+                                                                <p className="text-text-secondary text-xs mt-1">{item.qty} x {rupiah(item.price)}</p>
                                                             </div>
                                                             <div className="text-right hidden sm:block">
-                                                                <p className="text-text-primary font-bold text-sm">${(item.qty * item.price).toFixed(2)}</p>
+                                                                <p className="text-text-primary font-bold text-sm">{rupiah((item.qty * item.price))}</p>
                                                             </div>
                                                         </div>
                                                     ))}
@@ -155,7 +156,7 @@ export default function Profile({ auth }) {
                                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between border-t border-border mt-6 pt-4 gap-4">
                                                     <div>
                                                         <p className="text-text-secondary text-xs uppercase tracking-wider">Total Belanja</p>
-                                                        <p className="text-text-primary font-bold text-lg">${order.total.toFixed(2)}</p>
+                                                        <p className="text-text-primary font-bold text-lg">{rupiah(order.total)}</p>
                                                     </div>
                                                     <div className="flex gap-3">
                                                         {order.status === 'unpaid' && (

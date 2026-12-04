@@ -1,6 +1,7 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import VapeStoreLayout from '@/Layouts/VapeStoreLayout';
+import { rupiah } from '@/lib/money';
 
 export default function Success() {
     const [order, setOrder] = useState(null);
@@ -38,14 +39,14 @@ export default function Success() {
                                 {order.items.map((item, index) => (
                                     <div key={index} className="flex justify-between text-sm">
                                         <span className="text-text-secondary">{item.name} × {item.quantity}</span>
-                                        <span className="text-text-primary">${(item.price * item.quantity).toFixed(2)}</span>
+                                        <span className="text-text-primary">{rupiah((item.price * item.quantity))}</span>
                                     </div>
                                 ))}
                             </div>
                             <div className="border-t border-border pt-4 space-y-2">
                                 <div className="flex justify-between text-sm">
                                     <span className="text-text-secondary">Order Total</span>
-                                    <span className="text-text-primary font-bold">${order.total.toFixed(2)}</span>
+                                    <span className="text-text-primary font-bold">{rupiah(order.total)}</span>
                                 </div>
                                 <div className="flex justify-between text-sm">
                                     <span className="text-text-secondary">Ship To</span>

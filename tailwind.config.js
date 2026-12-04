@@ -40,10 +40,18 @@ export default {
                 'slide-in-right': {
                     '0%': { transform: 'translateX(100%)', opacity: '0' },
                     '100%': { transform: 'translateX(0)', opacity: '1' },
-                }
+                },
+                'bar-grow': {
+                    '0%': { transform: 'scaleY(0)' },
+                },
+                'fade-in': {
+                    '0%': { opacity: '0' },
+                },
             },
             animation: {
                 'slide-in-right': 'slide-in-right 0.4s ease-out forwards',
+                'bar-grow': 'bar-grow 0.3s cubic-bezier(0.22, 1, 0.36, 1) both',
+                'fade-in': 'fade-in 0.3s ease-out both',
             }
         },
     },

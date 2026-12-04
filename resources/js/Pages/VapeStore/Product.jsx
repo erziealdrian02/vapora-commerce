@@ -5,6 +5,7 @@ import ProductCard from '@/Components/ProductCard';
 import { useCart } from '@/Contexts/CartContext';
 import { useAlert } from '@/Contexts/AlertContext';
 import { useStoreProducts } from '@/mock/db';
+import { rupiah } from '@/lib/money';
 
 export default function Product({ productId }) {
     const { addToCart } = useCart();
@@ -109,12 +110,12 @@ export default function Product({ productId }) {
 
                             <div className="mb-8 block">
                                 <span className="text-3xl font-bold text-text-primary">
-                                    ${product.price.toFixed(2)}
+                                    {rupiah(product.price)}
                                 </span>
                                 {product.originalPrice && (
                                     <>
                                         <span className="text-text-secondary line-through text-base ml-3">
-                                            ${product.originalPrice.toFixed(2)}
+                                            {rupiah(product.originalPrice)}
                                         </span>
                                         <span className="bg-primary/15 text-primary text-xs font-medium px-2 py-1 rounded-lg ml-3">
                                             -{Math.round((1 - product.price / product.originalPrice) * 100)}%

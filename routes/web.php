@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\SalesSummaryController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', function () {
         return Inertia::render('Admin/Dashboard');
     })->name('dashboard');
+
+    Route::get('/api/admin/sales/summary', SalesSummaryController::class)->name('admin.sales.summary');
 
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/orders', function () { return Inertia::render('Admin/Orders'); })->name('orders');

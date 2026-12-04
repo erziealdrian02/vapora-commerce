@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import VapeStoreLayout from '@/Layouts/VapeStoreLayout';
 import CompactProductCard from '@/Components/CompactProductCard';
 import { useStoreProducts } from '@/mock/db';
+import { rupiah } from '@/lib/money';
 
 // Soft edge so the photo's own backdrop melts into the panel instead of showing a hard square
 const photoMask = {
@@ -75,9 +76,9 @@ export default function Index() {
                             <div className="flex items-baseline justify-between gap-4">
                                 <p className="text-sm font-medium text-text-primary">{heroProduct.name}</p>
                                 <p className="tabular-nums text-sm">
-                                    <span className={`font-medium ${heroProduct.originalPrice ? 'text-accent' : 'text-text-primary'}`}>${heroProduct.price.toFixed(2)}</span>
+                                    <span className={`font-medium ${heroProduct.originalPrice ? 'text-accent' : 'text-text-primary'}`}>{rupiah(heroProduct.price)}</span>
                                     {heroProduct.originalPrice && (
-                                        <span className="ml-2 text-text-muted line-through text-xs">${heroProduct.originalPrice.toFixed(2)}</span>
+                                        <span className="ml-2 text-text-muted line-through text-xs">{rupiah(heroProduct.originalPrice)}</span>
                                     )}
                                 </p>
                             </div>

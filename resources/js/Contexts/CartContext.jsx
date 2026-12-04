@@ -7,7 +7,7 @@ export function CartProvider({ children }) {
     
     // Load initial cart
     useEffect(() => {
-        const savedCart = localStorage.getItem('vaporix_cart');
+        const savedCart = localStorage.getItem('lunar_cart_idr');
         if (savedCart) {
             setCart(JSON.parse(savedCart));
         }
@@ -15,7 +15,7 @@ export function CartProvider({ children }) {
 
     // Save cart when it changes
     useEffect(() => {
-        localStorage.setItem('vaporix_cart', JSON.stringify(cart));
+        localStorage.setItem('lunar_cart_idr', JSON.stringify(cart));
     }, [cart]);
 
     const addToCart = (product, quantity = 1) => {

@@ -22,7 +22,7 @@ export default function ResetPassword({ token, email }) {
     };
 
     return (
-        <GuestLayout>
+        <GuestLayout logo="horizontal">
             <Head title="Reset Password" />
 
             <form onSubmit={submit}>

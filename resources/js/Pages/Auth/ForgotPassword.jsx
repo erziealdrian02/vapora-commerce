@@ -16,7 +16,7 @@ export default function ForgotPassword({ status }) {
     };
 
     return (
-        <GuestLayout>
+        <GuestLayout logo="horizontal">
             <Head title="Forgot Password" />
 
             <div className="mb-4 text-sm text-gray-600">

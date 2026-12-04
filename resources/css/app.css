@@ -25,3 +25,20 @@
         flex-shrink: 0;
     }
 }
+
+/* POS receipt printing: only #print-area (portaled to <body>) reaches the printer.
+   Kept rendered off-screen (not display:none) so printReceipt() can measure it and set the paper size. */
+#print-area { position: fixed; left: -10000px; top: 0; }
+@media print {
+    @page { margin: 0; }
+    html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    body > *:not(#print-area) { display: none !important; }
+    #print-area { position: static; }
+}
+
+/* Admin on laptops with Windows display scaling (e.g. 1920px screen at 150% = 1280 CSS px):
+   render at the density of 75% browser zoom. Tailwind sizes are rem, so they all scale with this.
+   Plain 100%-scaled screens and phones keep the normal 16px base. */
+@media (min-width: 1024px) and (max-width: 1599px) and (min-resolution: 1.25dppx) {
+    html.admin-compact { font-size: 12px; }
+}

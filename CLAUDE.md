@@ -1,7 +1,7 @@
 # Lunar Vape (repo: vapora-commerce)
 
 E-commerce vape store. Laravel 13 + Inertia 2 + React (JSX) + Tailwind v3, MySQL via Laragon.
-The store was renamed from Vaporix to **Lunar Vape**. Old names remain in emails (`@vaporix.com`), seed accounts (`*@vaporix.test`), the SQL file name and localStorage keys. Keep those unless someone decides otherwise.
+The store was renamed from Vaporix to **Lunar Vape**. Old names remain in emails (`@vaporix.com`), seed accounts (`*@vaporix.test`), the SQL file name and the `vaporix_last_order` localStorage key. Keep those unless someone decides otherwise.
 
 ## Run
 
@@ -30,7 +30,18 @@ Admin page (Barang / Kategori / Merek / User)
 - `status: 'draft'` hides a product from the storefront.
 - The "Reset data mock" button in the admin header restores the seed.
 - Data lives per browser. It is not shared between people, and clearing site data wipes it.
-- Not mocked yet (still hardcoded in the page): Orders, POS, WebSettings, Dashboard revenue chart and order list. The dashboard "Low Stock Items" card is live from the mock (`stock < 10`).
+- **POS** (`Admin/POS.jsx`) sells from the mock: payment (cash/card/ewallet/transfer, the `orders.payment_method` enum) → `orders` row with `source: 'pos'` → stock decremented → receipt (`Components/PosReceipt.jsx`).
+  - `orders.items` inlines `order_items`.
+  - Mock-only order fields that the SQL lacks: `paid_amount`, `change_amount`, `payment_reference`, `customer_name`, `staff_name`. Add these columns before moving to the backend.
+  - Money math is done in cents.
+- **Receipt printing**: `PrintArea` portals a copy of the receipt to `<body>`, and the `@media print` rule in `app.css` hides everything else. Always print through `printReceipt()`, never a bare `window.print()`: it measures the receipt and sets `@page { size: 80mm <height>mm }`, so the paper fits the receipt instead of A4. The print copy therefore stays rendered off-screen (`left: -10000px`) rather than `display: none`. Paper width is 58 or 80 mm (per-device `localStorage` key `pos_paper`). For printing with no dialog, run Chrome with `--kiosk-printing` and set the thermal printer as the default.
+- **Pesanan List** (`Admin/Orders.jsx`) reads the same `orders` table: online and POS orders. Each row is an accordion showing items, totals, payment, shipping or cashier details, status and payment-status selects, and a receipt reprint for paid orders. The seed has 5 sample online orders.
+- **Schema changes to the mock**: bump `VERSION` in `db.js` and add a step in `migrate()`, so browsers that already hold saved data get the new rows without losing edits.
+- Not mocked yet (still hardcoded in the page): WebSettings, the dashboard order list and the "Pending Processing" card. The dashboard "Low Stock Items" card is live from the mock (`stock < 10`).
+- **Exception: dashboard sales use real MySQL, not the mock.** The Sales Overview chart and the "Total Revenue" and "Orders Today" cards call `GET /api/admin/sales/summary` (`Admin/SalesSummaryController`, logic in `app/Sales/SalesSummary.php`), which runs a `GROUP BY` on the MySQL `orders` table. So orders made in the mock POS do **not** show up there.
+  - Counted as a sale: `status != cancelled`, `payment_status != refunded`, and (`paid` or `completed`). Bucketed by `created_at` in Asia/Jakarta, weeks start Monday, max 120 points, max 5 years, 60 s cache.
+  - Dev data: `php artisan sales:demo` writes ~2 years of `DEMO-xxxxxx` orders (refused in production); `--clear` removes them.
+  - The granularity rules exist twice: `SalesSummary.php` and `resources/js/lib/sales.js`. Change both (tests: `tests/Unit/SalesSummaryTest.php`).
 - Login/auth uses the real MySQL `users` table. The mock `users` table is separate and has no passwords.
 
 **Moving to the real backend later:** add Laravel models/controllers/routes for each table, then replace the bodies of `db.all/insert/update/remove` with API calls. Pages should not need changes.
@@ -40,6 +51,18 @@ Admin page (Barang / Kategori / Merek / User)
 - DB `vapor_dev`, credentials in `.env`. The mysql client is at `C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysql.exe`.
 - The schema lives in `database/vaporix_schema.sql` (30 tables + seed). Only `users`, `cache` and `jobs` have Laravel migrations. **Never run `migrate:fresh`**: it drops the 27 tables that exist only in the SQL file.
 - The SQL file's user rows have placeholder password hashes. Run `php artisan db:seed` after importing.
+
+## Money: Rupiah only
+
+- Every price is **whole rupiah** (integer, no cents) in the mock, the SQL seed and the MySQL `products` table. Never reintroduce `$` or `toFixed(2)`.
+- Format with `resources/js/lib/money.js`: `rupiah(289000)` gives "Rp 289.000", `rupiahShort` gives "Rp 48,2 jt" for charts, and `toRupiah()` rounds input.
+- Price level is deliberately affordable for an Indonesian vape shop: pods Rp 189–289rb, box mods Rp 499–749rb, disposables Rp 99rb.
+- Shipping is a flat Rp 15.000, free from Rp 500.000. POS adds PPN 11%, rounded to the rupiah.
+- The cart lives in `localStorage` key `lunar_cart_idr`. The old `vaporix_cart` held USD snapshots and was dropped on purpose.
+- Mock migration v3 (`db.js`):
+  - Seed products get the new prices.
+  - User-made rows under 10.000 are treated as USD and converted. Larger values are assumed to already be rupiah.
+  - Old USD orders are repriced from the new list.
 
 ## Design rules (storefront and shared tokens)
 
@@ -63,3 +86,4 @@ Tokens are in `tailwind.config.js`. Use the token names, not hex values.
 - Admin dialogs: `Components/AdminDialog.jsx` (`AdminDialog`, `ConfirmDelete`, `RowActions`, `inputClass`). Don't use `Components/Modal.jsx` in admin; it is the white Breeze modal used by Profile.
 - Simple lookup tables (name + slug + extra fields) use `Components/CatalogTablePage.jsx`. See `Admin/Categories.jsx` and `Admin/Brands.jsx`.
 - Toasts: `useAlert().showAlert(message)`.
+- **Admin sizing is rem-only.** `AdminLayout` puts `admin-compact` on `<html>`. In `app.css`, on 1024–1599px screens with Windows scaling ≥125% (e.g. a 1920px laptop at 150% = 1280 CSS px), the root font drops to 12px, so the admin looks like 75% browser zoom. The storefront is unaffected. Write admin sizes in rem, e.g. `text-[0.6875rem]` or `w-[1.125rem]`, not `text-[11px]`: px values don't scale and end up oversized.

@@ -1,7 +1,8 @@
 import { Link, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { useCart } from '../Contexts/CartContext';
-import BrandMark from '@/Components/BrandMark';
+import BrandLogo from '@/Components/BrandLogo';
+import { BRAND } from '@/config/brand';
 
 const navLinks = [
     { href: '/', label: 'Home' },
@@ -25,9 +26,10 @@ export default function VapeStoreLayout({ children }) {
             <nav className="fixed top-0 w-full z-50 bg-dark/90 backdrop-blur-md border-b border-border">
                 <div className="max-w-6xl mx-auto px-6">
                     <div className="flex items-center justify-between h-16">
-                        <Link href="/" className="flex items-center gap-3 text-[17px] font-semibold text-text-primary">
-                            <BrandMark />
-                            Lunar Vape
+                        <Link href="/" aria-label={`${BRAND.name}, home`} className="flex items-center shrink-0">
+                            {/* Mobile header: icon. Desktop navbar: horizontal logo. */}
+                            <BrandLogo variant="icon" size="sm" alt="" className="sm:hidden" />
+                            <BrandLogo variant="horizontal" size="md" alt="" className="hidden sm:block" />
                         </Link>
                         <div className="hidden md:flex items-center gap-8">
                             {navLinks.map((l) => (
@@ -78,8 +80,8 @@ export default function VapeStoreLayout({ children }) {
                 <div className="max-w-6xl mx-auto px-6 py-16">
                     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-12">
                         <div>
-                            <p className="text-[17px] font-semibold text-text-primary">Lunar Vape</p>
-                            <p className="text-text-muted text-xs mt-1 mb-4" lang="ja">ルナーベイプ</p>
+                            <BrandLogo variant="horizontal" size="lg" />
+                            <p className="text-text-muted text-xs mt-3 mb-4" lang="ja">{BRAND.kana}</p>
                             <p className="text-text-secondary text-sm leading-relaxed max-w-60">
                                 Pod systems, box mods, disposables and RDAs from authorized manufacturers.
                             </p>
@@ -96,7 +98,7 @@ export default function VapeStoreLayout({ children }) {
                         </div>
                     </div>
                     <div className="border-t border-border mt-12 pt-8">
-                        <p className="text-text-muted text-sm">© 2026 Lunar Vape. All rights reserved.</p>
+                        <p className="text-text-muted text-sm">© 2026 {BRAND.name}. All rights reserved.</p>
                     </div>
                 </div>
             </footer>

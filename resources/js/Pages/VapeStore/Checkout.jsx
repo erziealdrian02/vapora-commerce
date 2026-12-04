@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import VapeStoreLayout from '@/Layouts/VapeStoreLayout';
 import { useCart } from '@/Contexts/CartContext';
+import { rupiah } from '@/lib/money';
 
 export default function Checkout() {
     const { cart, getCartTotal, clearCart } = useCart();
@@ -21,7 +22,7 @@ export default function Checkout() {
     }, [cart]);
 
     const subtotal = getCartTotal();
-    const shipping = subtotal > 100 || subtotal === 0 ? 0 : 9.99;
+    const shipping = subtotal >= 500000 || subtotal === 0 ? 0 : 15000;
     const grandTotal = subtotal + shipping;
 
     const handleChange = (e) => {
@@ -175,7 +176,7 @@ export default function Checkout() {
                                                 <p className="text-text-secondary text-xs">Qty: {item.quantity}</p>
                                             </div>
                                             <span className="text-text-primary text-sm font-medium">
-                                                ${(item.price * item.quantity).toFixed(2)}
+                                                {rupiah((item.price * item.quantity))}
                                             </span>
                                         </div>
                                     ))}
@@ -184,17 +185,17 @@ export default function Checkout() {
                                 <div className="border-t border-border pt-5 space-y-3 mb-7">
                                     <div className="flex justify-between text-sm">
                                         <span className="text-text-secondary">Subtotal</span>
-                                        <span className="text-text-primary">${subtotal.toFixed(2)}</span>
+                                        <span className="text-text-primary">{rupiah(subtotal)}</span>
                                     </div>
                                     <div className="flex justify-between text-sm">
                                         <span className="text-text-secondary">Shipping</span>
                                         <span className="text-text-primary">
-                                            {shipping === 0 ? <span className="text-emerald-400">FREE</span> : `$${shipping.toFixed(2)}`}
+                                            {shipping === 0 ? <span className="text-emerald-400">FREE</span> : rupiah(shipping)}
                                         </span>
                                     </div>
                                     <div className="border-t border-border pt-3 flex justify-between">
                                         <span className="text-text-primary font-medium">Total</span>
-                                        <span className="text-text-primary font-bold text-xl">${grandTotal.toFixed(2)}</span>
+                                        <span className="text-text-primary font-bold text-xl">{rupiah(grandTotal)}</span>
                                     </div>
                                 </div>
                                 <button type="submit" className="w-full bg-primary text-on-primary font-semibold py-3.5 rounded-xl hover:bg-primary-hover transition-colors">

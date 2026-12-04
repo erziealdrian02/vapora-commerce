@@ -171,7 +171,7 @@ export default function WebSettings() {
                                             <div className="md:col-span-2 mt-2">
                                                 <label className="block text-xs font-medium text-text-secondary mb-1.5 flex items-center gap-2">
                                                     Gambar (Opsional) 
-                                                    <span className="text-[10px] bg-surface px-2 py-0.5 rounded border border-border">PNG Transparan disarankan</span>
+                                                    <span className="text-[0.625rem] bg-surface px-2 py-0.5 rounded border border-border">PNG Transparan disarankan</span>
                                                 </label>
                                                 <input type="file" className="text-xs text-text-secondary file:py-1 file:px-3 file:rounded-md file:bg-primary file:text-on-primary file:font-semibold file:border-0 hover:file:bg-primary-hover w-full" />
                                             </div>
@@ -418,7 +418,7 @@ export default function WebSettings() {
                                         value={settings.mapsEmbed} 
                                         onChange={handleChange} 
                                         rows="6" 
-                                        className="w-full bg-dark border border-border rounded-xl px-4 py-3 text-text-secondary/70 hover:text-text-secondary text-[11px] font-mono focus:text-text-primary focus:border-primary shadow-inner resize-none transition-colors"
+                                        className="w-full bg-dark border border-border rounded-xl px-4 py-3 text-text-secondary/70 hover:text-text-secondary text-[0.6875rem] font-mono focus:text-text-primary focus:border-primary shadow-inner resize-none transition-colors"
                                     ></textarea>
                                 </div>
                             </div>

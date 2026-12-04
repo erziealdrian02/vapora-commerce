@@ -12,9 +12,63 @@ const listeners = new Set();
 function load() {
     try {
         const raw = localStorage.getItem(KEY);
-        if (raw) return JSON.parse(raw);
+        // Seed first so tables added later (e.g. orders) exist for browsers with older saved data
+        if (raw) return migrate({ ...structuredClone(seed), ...JSON.parse(raw) });
     } catch {}
-    return structuredClone(seed);
+    return { ...structuredClone(seed), _v: VERSION };
+}
+
+const VERSION = 3;
+const USD_TO_IDR = 16000; // only for converting rows saved before v3
+
+// Bring data saved by an older build up to date without touching what the user changed.
+function migrate(s) {
+    const v = s._v ?? 1;
+    // v2: sample online orders were added to the seed; append the ones this browser doesn't have
+    if (v < 2) {
+        const have = new Set(s.orders.map((o) => o.order_number));
+        let id = Math.max(0, ...s.orders.map((o) => o.id));
+        const missing = seed.orders.filter((o) => !have.has(o.order_number)).map((o) => ({ ...structuredClone(o), id: ++id }));
+        s = { ...s, orders: [...s.orders, ...missing] };
+    }
+    // v3: prices moved from USD to whole rupiah
+    if (v < 3) {
+        const seedProduct = Object.fromEntries(seed.products.map((p) => [p.sku, p]));
+        const seedOrder = Object.fromEntries(seed.orders.map((o) => [o.order_number, o]));
+        const conv = (x) => (x == null ? x : Math.round(Number(x) * USD_TO_IDR));
+        const convProduct = (x) => (x == null ? x : Math.round((Number(x) * USD_TO_IDR) / 1000) * 1000);
+        // Someone may already have typed rupiah into a user-made row; nothing in this shop costs under Rp 10.000
+        const looksUsd = (x) => x != null && Number(x) < 10000;
+        s = {
+            ...s,
+            products: s.products.map((p) => {
+                const sp = seedProduct[p.sku];
+                if (sp) return { ...p, price: sp.price, original_price: sp.original_price };
+                return looksUsd(p.price) ? { ...p, price: convProduct(p.price), original_price: convProduct(p.original_price) } : p;
+            }),
+            orders: s.orders.map((o) => {
+                const so = seedOrder[o.order_number];
+                if (so) return { ...structuredClone(so), id: o.id, status: o.status, payment_status: o.payment_status, paid_at: o.paid_at };
+                if (!looksUsd(o.grand_total)) return o;
+                // Reprice from the new rupiah list (a straight exchange-rate conversion is far pricier than the new prices)
+                const items = o.items.map((i) => {
+                    const price = seed.products.find((p) => p.id === i.product_id)?.price ?? convProduct(i.price);
+                    return { ...i, price, total: price * i.quantity };
+                });
+                const subtotal = items.reduce((sum, i) => sum + i.total, 0);
+                const shipping_cost = o.shipping_cost ? 15000 : 0;
+                const tax_amount = o.tax_amount ? Math.round(subtotal * 0.11) : 0;
+                const discount_amount = conv(o.discount_amount) ?? 0;
+                const grand_total = subtotal + shipping_cost + tax_amount - discount_amount;
+                return {
+                    ...o, items, subtotal, shipping_cost, tax_amount, discount_amount, grand_total,
+                    paid_amount: o.paid_amount == null ? null : grand_total,
+                    change_amount: 0,
+                };
+            }),
+        };
+    }
+    return { ...s, _v: VERSION };
 }
 
 let state = load();
@@ -67,7 +121,7 @@ export const db = {
     },
 
     reset() {
-        commit(structuredClone(seed));
+        commit({ ...structuredClone(seed), _v: VERSION });
     },
 };
 
