@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import BrandMark from '@/Components/BrandMark';
 import { Link, usePage } from '@inertiajs/react';
 
 const SidebarContent = ({ user, getNavClass, setSidebarOpen }) => (
@@ -6,12 +7,8 @@ const SidebarContent = ({ user, getNavClass, setSidebarOpen }) => (
         {/* Logo Area */}
         <div className="h-20 flex items-center justify-between px-6 border-b border-border shrink-0">
             <Link href="/dashboard" className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
-                    <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
-                    </svg>
-                </div>
-                <span className="text-xl font-bold text-text-primary uppercase tracking-wider">Vaporix<span className="text-primary opacity-80 text-sm ml-1">ADMIN</span></span>
+                <BrandMark className="w-10 h-10" />
+                <span className="text-lg font-semibold text-text-primary">Lunar Vape<span className="text-text-muted text-sm font-normal ml-2">Admin</span></span>
             </Link>
             {/* Close button inside mobile sidebar */}
             {setSidebarOpen && (
@@ -88,7 +85,7 @@ export default function AdminLayout({ header, children }) {
         const isActive = currentPath === path || (path !== '/dashboard' && currentPath.startsWith(path));
         return `flex items-center gap-3 px-4 py-3 rounded-xl transition-colors duration-200 ${
             isActive 
-            ? 'bg-primary text-white font-medium shadow-lg shadow-primary/20' 
+            ? 'bg-primary text-on-primary font-medium' 
             : 'text-text-secondary hover:bg-surface hover:text-text-primary'
         }`;
     };

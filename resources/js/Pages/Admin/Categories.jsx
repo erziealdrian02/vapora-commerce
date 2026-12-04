@@ -31,7 +31,7 @@ export default function Categories() {
                                 <label className="block text-sm font-medium text-text-secondary mb-1.5">Slug (URL)</label>
                                 <input type="text" className="w-full bg-dark border border-border/50 rounded-xl px-4 py-2.5 text-text-secondary cursor-not-allowed opacity-50 text-sm" disabled value="otomatis-digenerate" />
                             </div>
-                            <button className="w-full bg-primary text-white font-semibold py-3 rounded-xl hover:bg-primary-hover transition-colors mt-2 text-sm">
+                            <button className="w-full bg-primary text-on-primary font-semibold py-3 rounded-xl hover:bg-primary-hover transition-colors mt-2 text-sm">
                                 Simpan Kategori
                             </button>
                         </div>

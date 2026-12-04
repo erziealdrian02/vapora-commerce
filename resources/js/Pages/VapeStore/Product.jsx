@@ -31,7 +31,7 @@ export default function Product({ productId }) {
 
     return (
         <VapeStoreLayout>
-            <Head title={`${product.name} — VAPORIX`} />
+            <Head title={`${product.name}`} />
 
             {/* Product Detail */}
             <section className="pt-28 pb-20">
@@ -49,7 +49,7 @@ export default function Product({ productId }) {
                         <div className="space-y-4">
                             <div className="bg-surface border border-border rounded-2xl overflow-hidden relative">
                                 {product.badge && (
-                                    <span className="absolute top-4 left-4 bg-primary text-white text-xs font-medium px-3 py-1 rounded-lg z-10">
+                                    <span className="absolute top-4 left-4 bg-primary text-on-primary text-xs font-medium px-3 py-1 rounded-lg z-10">
                                         {product.badge}
                                     </span>
                                 )}
@@ -134,7 +134,7 @@ export default function Product({ productId }) {
                             </div>
 
                             <div className="flex flex-col sm:flex-row gap-3">
-                                <button onClick={handleAddToCart} className="flex-1 bg-primary text-white font-semibold py-3.5 rounded-xl hover:bg-primary-hover transition-colors duration-200 flex items-center justify-center gap-2">
+                                <button onClick={handleAddToCart} className="flex-1 bg-primary text-on-primary font-semibold py-3.5 rounded-xl hover:bg-primary-hover transition-colors duration-200 flex items-center justify-center gap-2">
                                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
                                     </svg>

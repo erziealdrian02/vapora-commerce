@@ -19,7 +19,7 @@ export default function Success() {
 
     return (
         <VapeStoreLayout>
-            <Head title="Order Confirmed — VAPORIX" />
+            <Head title="Order Confirmed" />
 
             <section className="pt-28 pb-24">
                 <div className="max-w-2xl mx-auto px-6 text-center">
@@ -55,7 +55,7 @@ export default function Success() {
                         </div>
 
                         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                            <Link href="/shop" className="bg-primary text-white font-semibold px-8 py-3.5 rounded-xl hover:bg-primary-hover transition-colors">
+                            <Link href="/shop" className="bg-primary text-on-primary font-semibold px-8 py-3.5 rounded-xl hover:bg-primary-hover transition-colors">
                                 Continue Shopping
                             </Link>
                             <Link href="/" className="border border-border text-text-secondary font-medium px-8 py-3.5 rounded-xl hover:border-text-secondary hover:text-text-primary transition-colors">

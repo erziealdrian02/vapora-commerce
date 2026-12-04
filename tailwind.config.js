@@ -13,18 +13,28 @@ export default {
 
     theme: {
         extend: {
+            // Lunar Vape: ink neutrals from the logo's night backdrop,
+            // cyan (wordmark neon) = actions, magenta (moon) = discounts only
             colors: {
-                'dark': '#070C1A',
-                'surface': '#0C1430',
-                'border': '#17224A',
-                'primary': '#7C3AED',
-                'primary-hover': '#9A5BFF',
-                'accent': '#22D3EE',
-                'text-primary': '#E9EEFF',
-                'text-secondary': '#AAB3D6',
+                'dark': '#101118',
+                'deep': '#0B0C12',
+                'surface': '#161722',
+                'raised': '#1E2030',
+                'border': '#262838',
+                'primary': '#4FD8EB',
+                'primary-hover': '#7BE3F1',
+                'on-primary': '#061317',
+                'accent': '#E255C4',
+                'text-primary': '#ECEEF5',
+                'text-secondary': '#A3A7B8',
+                'text-muted': '#7C8196',
             },
             fontFamily: {
                 sans: ['Inter', ...defaultTheme.fontFamily.sans],
+                mono: ['"JetBrains Mono"', ...defaultTheme.fontFamily.mono],
+            },
+            transitionTimingFunction: {
+                DEFAULT: 'cubic-bezier(0.22, 1, 0.36, 1)',
             },
             keyframes: {
                 'slide-in-right': {

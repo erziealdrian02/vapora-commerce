@@ -101,7 +101,7 @@ export default function Profile({ auth }) {
                                         onClick={() => setActiveTab(tab.id)}
                                         className={`px-5 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors ${
                                             activeTab === tab.id 
-                                            ? 'bg-primary text-white' 
+                                            ? 'bg-primary text-on-primary' 
                                             : 'bg-surface text-text-secondary hover:text-text-primary border border-border'
                                         }`}
                                     >
@@ -159,7 +159,7 @@ export default function Profile({ auth }) {
                                                     </div>
                                                     <div className="flex gap-3">
                                                         {order.status === 'unpaid' && (
-                                                            <button className="bg-primary text-white text-sm font-medium px-5 py-2.5 rounded-xl hover:bg-primary-hover transition-colors">
+                                                            <button className="bg-primary text-on-primary text-sm font-medium px-5 py-2.5 rounded-xl hover:bg-primary-hover transition-colors">
                                                                 Bayar Sekarang
                                                             </button>
                                                         )}

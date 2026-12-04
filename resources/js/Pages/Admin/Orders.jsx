@@ -38,7 +38,7 @@ export default function Orders() {
                                 onClick={() => setStatusFilter(s)}
                                 className={`px-4 py-2 text-xs font-semibold rounded-xl border transition-all ${
                                     statusFilter === s
-                                    ? 'bg-primary border-primary text-white shadow-lg'
+                                    ? 'bg-primary border-primary text-on-primary shadow-lg'
                                     : 'bg-dark border-border text-text-secondary hover:text-text-primary hover:border-text-secondary'
                                 }`}
                             >

@@ -31,7 +31,7 @@ export default function Brands() {
                                 <label className="block text-sm font-medium text-text-secondary mb-1.5">Negara Asal</label>
                                 <input type="text" className="w-full bg-dark border border-border rounded-xl px-4 py-2.5 text-text-primary focus:border-primary focus:ring-1 focus:ring-primary transition-colors text-sm" placeholder="Contoh: USA" />
                             </div>
-                            <button className="w-full bg-primary text-white font-semibold py-3 rounded-xl hover:bg-primary-hover transition-colors mt-2 text-sm items-center justify-center flex gap-2">
+                            <button className="w-full bg-primary text-on-primary font-semibold py-3 rounded-xl hover:bg-primary-hover transition-colors mt-2 text-sm items-center justify-center flex gap-2">
                                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/></svg>
                                 Simpan Merek
                             </button>

@@ -54,7 +54,7 @@ export default function Checkout() {
 
     return (
         <VapeStoreLayout>
-            <Head title="Checkout — VAPORIX" />
+            <Head title="Checkout" />
 
             <section className="pt-28 pb-24">
                 <div className="max-w-6xl mx-auto px-6">
@@ -197,7 +197,7 @@ export default function Checkout() {
                                         <span className="text-text-primary font-bold text-xl">${grandTotal.toFixed(2)}</span>
                                     </div>
                                 </div>
-                                <button type="submit" className="w-full bg-primary text-white font-semibold py-3.5 rounded-xl hover:bg-primary-hover transition-colors">
+                                <button type="submit" className="w-full bg-primary text-on-primary font-semibold py-3.5 rounded-xl hover:bg-primary-hover transition-colors">
                                     Place Order
                                 </button>
                             </div>

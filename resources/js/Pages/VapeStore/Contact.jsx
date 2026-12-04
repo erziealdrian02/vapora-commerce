@@ -10,7 +10,7 @@ export default function Contact() {
 
     return (
         <VapeStoreLayout>
-            <Head title="Contact — VAPORIX" />
+            <Head title="Contact" />
 
             <section className="pt-32 pb-24">
                 <div className="max-w-6xl mx-auto px-6">
@@ -64,7 +64,7 @@ export default function Contact() {
                                             className="w-full bg-dark border border-border rounded-lg px-4 py-3 text-text-primary text-sm placeholder-text-secondary/50 focus:outline-none focus:border-primary transition-colors resize-none"
                                         ></textarea>
                                     </div>
-                                    <button type="submit" className="bg-primary text-white font-semibold px-8 py-3.5 rounded-xl hover:bg-primary-hover transition-colors">
+                                    <button type="submit" className="bg-primary text-on-primary font-semibold px-8 py-3.5 rounded-xl hover:bg-primary-hover transition-colors">
                                         Send Message
                                     </button>
                                 </form>

@@ -7,7 +7,7 @@ export default function WebSettings() {
 
     // State yang dapat ditambah/dikurang (Arrays)
     const [settings, setSettings] = useState({
-        webName: 'Vaporix Premium Store',
+        webName: 'Lunar Vape',
         mapsEmbed: '<iframe src="https://www.google.com/maps/embed?pb=..."></iframe>',
         sliders: [
             { id: 1, title1: 'Elevate Your', title2: 'Vaping Experience', subtitle: 'Cutting-edge vape technology crafted for performance enthusiasts.' }
@@ -19,7 +19,7 @@ export default function WebSettings() {
             { id: 1, title: 'Our Collection', subtitle: 'Featured Products', categorySlug: 'all', limit: 6 }
         ],
         aboutSections: [
-            { id: 1, title: 'Sejarah Perusahaan', subtitle: 'Bagaimana Kami Dibangun', content: 'Vaporix was founded in 2026 with a singular vision: to provide vapers with the highest quality devices and e-liquids on the market.' }
+            { id: 1, title: 'Sejarah Perusahaan', subtitle: 'Bagaimana Kami Dibangun', content: 'Lunar Vape was founded in 2026 with a singular vision: to provide vapers with the highest quality devices and e-liquids on the market.' }
         ],
         contacts: [
             { id: 1, type: 'email', value: 'support@vaporix.com' },
@@ -75,7 +75,7 @@ export default function WebSettings() {
                         onClick={() => setActiveTab(tab.id)}
                         className={`flex-1 min-w-[140px] flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-bold transition-all ${
                             activeTab === tab.id 
-                            ? 'bg-primary text-white shadow-lg' 
+                            ? 'bg-primary text-on-primary shadow-lg' 
                             : 'text-text-secondary hover:text-text-primary hover:bg-dark'
                         }`}
                     >
@@ -106,7 +106,7 @@ export default function WebSettings() {
                                 <div className="flex gap-4">
                                     <div className="flex-1">
                                         <label className="block text-sm font-medium text-text-secondary mb-2">Logo SVG / Gambar</label>
-                                        <input type="file" className="w-full bg-dark border border-border rounded-xl px-4 py-2.5 text-text-secondary text-sm file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-primary file:text-white hover:file:bg-primary-hover" />
+                                        <input type="file" className="w-full bg-dark border border-border rounded-xl px-4 py-2.5 text-text-secondary text-sm file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-primary file:text-on-primary hover:file:bg-primary-hover" />
                                     </div>
                                     <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center shrink-0 mt-7 border border-primary/30">
                                         <svg className="w-6 h-6 text-primary" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
@@ -140,7 +140,7 @@ export default function WebSettings() {
                         <div>
                             <div className="flex items-center justify-between mb-2">
                                 <h3 className="text-lg md:text-xl font-bold text-text-primary">Daftar Hero Slider</h3>
-                                <button onClick={() => addArrayItem('sliders', { title1: 'New Banner', title2: 'Highlight', subtitle: 'Deskripsi singkat' })} className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5">
+                                <button onClick={() => addArrayItem('sliders', { title1: 'New Banner', title2: 'Highlight', subtitle: 'Deskripsi singkat' })} className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5">
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/></svg> Tambah Slider
                                 </button>
                             </div>
@@ -173,7 +173,7 @@ export default function WebSettings() {
                                                     Gambar (Opsional) 
                                                     <span className="text-[10px] bg-surface px-2 py-0.5 rounded border border-border">PNG Transparan disarankan</span>
                                                 </label>
-                                                <input type="file" className="text-xs text-text-secondary file:py-1 file:px-3 file:rounded-md file:bg-primary file:text-white file:font-semibold file:border-0 hover:file:bg-primary-hover w-full" />
+                                                <input type="file" className="text-xs text-text-secondary file:py-1 file:px-3 file:rounded-md file:bg-primary file:text-on-primary file:font-semibold file:border-0 hover:file:bg-primary-hover w-full" />
                                             </div>
                                         </div>
                                     </div>
@@ -294,7 +294,7 @@ export default function WebSettings() {
                                 <h3 className="text-lg md:text-xl font-bold text-text-primary">Blok Teks "Tentang Kami"</h3>
                                 <p className="text-text-secondary text-xs mt-1">Tambahkan berbagai paragraf Misi, Visi, Sejarah, atau Peraturan Toko.</p>
                             </div>
-                            <button onClick={() => addArrayItem('aboutSections', { title: 'Judul Baru', subtitle: 'Sub-Judul Opsional', content: '' })} className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0">
+                            <button onClick={() => addArrayItem('aboutSections', { title: 'Judul Baru', subtitle: 'Sub-Judul Opsional', content: '' })} className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 shrink-0">
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4"/></svg> Tambah Blok Baru
                             </button>
                         </div>
@@ -357,7 +357,7 @@ export default function WebSettings() {
                                         <h3 className="text-lg font-bold text-text-primary mb-1">Daftar Kanal Kontak</h3>
                                         <p className="text-text-secondary text-xs">Atur Email, Telepon, maupun Sosial Media toko.</p>
                                     </div>
-                                    <button onClick={() => addArrayItem('contacts', { type: 'link', value: '' })} className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 h-fit shrink-0">
+                                    <button onClick={() => addArrayItem('contacts', { type: 'link', value: '' })} className="bg-primary/10 text-primary border border-primary/20 hover:bg-primary hover:text-on-primary px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 h-fit shrink-0">
                                         + Tambah
                                     </button>
                                 </div>
@@ -428,7 +428,7 @@ export default function WebSettings() {
 
                 {/* Footer Save Button Fixed in every tab */}
                 <div className="mt-10 pt-6 border-t border-border flex justify-end">
-                    <button className="bg-primary text-white font-bold px-8 py-3 rounded-xl hover:bg-primary-hover transition-colors shadow-lg shadow-primary/20 flex items-center gap-2 text-sm max-w-full justify-center w-full sm:w-auto">
+                    <button className="bg-primary text-on-primary font-bold px-8 py-3 rounded-xl hover:bg-primary-hover transition-colors flex items-center gap-2 text-sm max-w-full justify-center w-full sm:w-auto">
                         <svg className="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
                         Simpan Semua Pengaturan
                     </button>

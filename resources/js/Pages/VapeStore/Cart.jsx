@@ -17,7 +17,7 @@ export default function Cart() {
 
     return (
         <VapeStoreLayout>
-            <Head title="Cart — VAPORIX" />
+            <Head title="Cart" />
 
             <section className="pt-28 pb-24">
                 <div className="max-w-6xl mx-auto px-6">
@@ -36,7 +36,7 @@ export default function Cart() {
                             </svg>
                             <h2 className="text-text-primary text-xl font-semibold mb-2">Your cart is empty</h2>
                             <p className="text-text-secondary mb-8">Looks like you haven't added anything yet.</p>
-                            <Link href="/shop" className="bg-primary text-white font-semibold px-8 py-3.5 rounded-xl hover:bg-primary-hover transition-colors inline-block">
+                            <Link href="/shop" className="bg-primary text-on-primary font-semibold px-8 py-3.5 rounded-xl hover:bg-primary-hover transition-colors inline-block">
                                 Browse Products
                             </Link>
                         </div>
@@ -98,7 +98,7 @@ export default function Cart() {
                                         </div>
                                     </div>
                                     
-                                    <Link href="/checkout" className="w-full bg-primary text-white font-semibold flex items-center justify-center py-3.5 rounded-xl hover:bg-primary-hover transition-colors text-center">
+                                    <Link href="/checkout" className="w-full bg-primary text-on-primary font-semibold flex items-center justify-center py-3.5 rounded-xl hover:bg-primary-hover transition-colors text-center">
                                         Proceed to Checkout
                                     </Link>
                                     <Link href="/shop" className="w-full border border-border text-text-secondary text-sm flex items-center justify-center py-3 rounded-xl mt-3 hover:border-text-secondary hover:text-text-primary transition-colors text-center">

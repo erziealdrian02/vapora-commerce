@@ -64,7 +64,7 @@ export default function Dashboard() {
                                         onClick={() => setChartFilter(slug)}
                                         className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                                             chartFilter === slug 
-                                            ? 'bg-primary text-white shadow-sm' 
+                                            ? 'bg-primary text-on-primary shadow-sm' 
                                             : 'text-text-secondary hover:text-text-primary'
                                         }`}
                                     >

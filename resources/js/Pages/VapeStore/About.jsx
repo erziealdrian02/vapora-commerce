@@ -4,7 +4,7 @@ import VapeStoreLayout from '@/Layouts/VapeStoreLayout';
 export default function About() {
     return (
         <VapeStoreLayout>
-            <Head title="About — VAPORIX" />
+            <Head title="About" />
 
             {/* Hero */}
             <section className="pt-32 pb-24">
@@ -15,7 +15,7 @@ export default function About() {
                             Redefining the<br />Vaping Standard
                         </h1>
                         <p className="text-text-secondary text-lg leading-relaxed">
-                            Founded in 2020, VAPORIX was born from a simple idea: vapers deserve better. Better devices, better service, better experience. We curate only the finest vaping products from trusted manufacturers worldwide.
+                            Founded in 2020, Lunar Vape was born from a simple idea: vapers deserve better. Better devices, better service, better experience. We curate only the finest vaping products from trusted manufacturers worldwide.
                         </p>
                     </div>
                 </div>
@@ -128,7 +128,7 @@ export default function About() {
                             <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center mb-3">
                                 <svg className="w-4 h-4 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                             </div>
-                            <h3 className="text-text-primary font-bold text-lg mb-1">VAPORIX Tokyo</h3>
+                            <h3 className="text-text-primary font-bold text-lg mb-1">Lunar Vape Tokyo</h3>
                             <p className="text-text-secondary text-sm">Neo Tokyo District, Block 7, Sector 12</p>
                         </div>
                     </div>

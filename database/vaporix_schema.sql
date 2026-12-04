@@ -593,7 +593,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 
 -- Web Settings Defaults
 INSERT INTO `web_settings` (`key`, `value`, `group`, `created_at`, `updated_at`) VALUES
-('web_name', 'Vaporix Premium Store', 'general', NOW(), NOW()),
+('web_name', 'Lunar Vape', 'general', NOW(), NOW()),
 ('logo_path', NULL, 'general', NOW(), NOW()),
 ('maps_embed', '<iframe src="https://www.google.com/maps/embed?pb=..."></iframe>', 'general', NOW(), NOW()),
 ('show_search_icon', '1', 'navbar', NOW(), NOW()),
