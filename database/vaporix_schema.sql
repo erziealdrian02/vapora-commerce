@@ -89,6 +89,7 @@ CREATE TABLE `products` (
     `description` TEXT NULL DEFAULT NULL,
     `price` DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     `original_price` DECIMAL(12,2) NULL DEFAULT NULL COMMENT 'Harga sebelum diskon (coret)',
+    `cost_price` DECIMAL(12,2) NULL DEFAULT NULL COMMENT 'Harga beli terakhir dari restock (opsional)',
     `stock` INT NOT NULL DEFAULT 0,
     `badge` VARCHAR(50) NULL DEFAULT NULL COMMENT 'Label badge: Best Seller, New, Hot, Sale, Popular',
     `rating` DECIMAL(2,1) NOT NULL DEFAULT 0.0 COMMENT 'Rating rata-rata 0.0 - 5.0',
@@ -577,6 +578,28 @@ CREATE TABLE `failed_jobs` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
+-- 30. TABEL ACCOUNTS (Rekening untuk Buku Besar)
+-- ============================================================
+-- Kas, bank, e-wallet. payment_methods = metode pembayaran order yang masuk ke rekening ini
+-- (satu metode hanya untuk satu rekening aktif).
+-- ============================================================
+DROP TABLE IF EXISTS `accounts`;
+CREATE TABLE `accounts` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `name` VARCHAR(100) NOT NULL,
+    `type` ENUM('cash', 'bank', 'ewallet') NOT NULL DEFAULT 'bank',
+    `account_number` VARCHAR(50) NULL DEFAULT NULL,
+    `opening_balance` DECIMAL(14,2) NOT NULL DEFAULT 0.00 COMMENT 'Saldo sebelum transaksi pertama',
+    `payment_methods` JSON NULL DEFAULT NULL COMMENT 'Contoh: ["card","transfer"]',
+    `status` ENUM('active', 'inactive') NOT NULL DEFAULT 'active',
+    `note` TEXT NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `accounts_name_unique` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
 -- 28. TABEL STOCK_RECEIPTS (Restock / Barang Masuk)
 -- ============================================================
 -- Satu baris = satu kali restock (bisa banyak barang sekaligus).
@@ -590,13 +613,17 @@ CREATE TABLE `stock_receipts` (
     `staff_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'Petugas yang mencatat',
     `note` TEXT NULL DEFAULT NULL COMMENT 'Supplier, no. surat jalan, dll',
     `total_quantity` INT UNSIGNED NOT NULL DEFAULT 0,
+    `total_cost` DECIMAL(14,2) NULL DEFAULT NULL COMMENT 'Total harga beli; NULL jika tidak ada harga beli yang diisi',
+    `paid_account_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'Rekening yang membayar; NULL = tidak dicatat di buku besar',
     `created_at` TIMESTAMP NULL DEFAULT NULL,
     `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `stock_receipts_receipt_number_unique` (`receipt_number`),
     KEY `stock_receipts_received_at_index` (`received_at`),
     KEY `stock_receipts_staff_id_foreign` (`staff_id`),
-    CONSTRAINT `stock_receipts_staff_id_foreign` FOREIGN KEY (`staff_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+    KEY `stock_receipts_paid_account_id_foreign` (`paid_account_id`),
+    CONSTRAINT `stock_receipts_staff_id_foreign` FOREIGN KEY (`staff_id`) REFERENCES `users` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `stock_receipts_paid_account_id_foreign` FOREIGN KEY (`paid_account_id`) REFERENCES `accounts` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 29. Detail barang per restock (stok sebelum/sesudah untuk audit)
@@ -610,6 +637,8 @@ CREATE TABLE `stock_receipt_items` (
     `quantity` INT UNSIGNED NOT NULL,
     `stock_before` INT NOT NULL,
     `stock_after` INT NOT NULL,
+    `unit_cost` DECIMAL(12,2) NULL DEFAULT NULL COMMENT 'Harga beli per unit (opsional)',
+    `cost_before` DECIMAL(12,2) NULL DEFAULT NULL COMMENT 'Harga beli terakhir sebelum restock ini, untuk melihat kenaikan',
     `created_at` TIMESTAMP NULL DEFAULT NULL,
     `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`id`),
@@ -617,6 +646,62 @@ CREATE TABLE `stock_receipt_items` (
     KEY `stock_receipt_items_product_id_foreign` (`product_id`),
     CONSTRAINT `stock_receipt_items_stock_receipt_id_foreign` FOREIGN KEY (`stock_receipt_id`) REFERENCES `stock_receipts` (`id`) ON DELETE CASCADE,
     CONSTRAINT `stock_receipt_items_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 31. TABEL LEDGER_ENTRIES (Buku Besar: uang masuk / keluar per rekening)
+-- ============================================================
+-- Otomatis dari order lunas (masuk), refund / batal lunas (keluar) dan restock yang dibayar (keluar).
+-- Transfer antar rekening = dua baris (keluar + masuk) dengan reference_number TRF-... yang sama.
+-- Nomor: BB-YYYYMMDD-0001, urut per tanggal.
+-- ============================================================
+DROP TABLE IF EXISTS `ledger_entries`;
+CREATE TABLE `ledger_entries` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `entry_number` VARCHAR(50) NOT NULL,
+    `entry_date` DATE NOT NULL,
+    `account_id` BIGINT UNSIGNED NOT NULL,
+    `direction` ENUM('in', 'out') NOT NULL,
+    `amount` DECIMAL(14,2) NOT NULL,
+    `category` VARCHAR(50) NOT NULL COMMENT 'Penjualan, Pembelian stok, Gaji, Transfer, ...',
+    `description` VARCHAR(255) NOT NULL,
+    `reference_type` ENUM('order', 'stock_receipt', 'transfer') NULL DEFAULT NULL COMMENT 'NULL = dicatat manual',
+    `reference_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `reference_number` VARCHAR(50) NULL DEFAULT NULL COMMENT 'Snapshot: ORD-..., RST-..., TRF-...',
+    `staff_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `ledger_entries_entry_number_unique` (`entry_number`),
+    KEY `ledger_entries_account_date_index` (`account_id`, `entry_date`),
+    KEY `ledger_entries_reference_index` (`reference_type`, `reference_id`),
+    KEY `ledger_entries_staff_id_foreign` (`staff_id`),
+    CONSTRAINT `ledger_entries_account_id_foreign` FOREIGN KEY (`account_id`) REFERENCES `accounts` (`id`) ON DELETE RESTRICT,
+    CONSTRAINT `ledger_entries_staff_id_foreign` FOREIGN KEY (`staff_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 32. TABEL PRODUCT_PRICE_HISTORIES (Riwayat harga jual & harga beli)
+-- ============================================================
+DROP TABLE IF EXISTS `product_price_histories`;
+CREATE TABLE `product_price_histories` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `product_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `product_name` VARCHAR(255) NOT NULL COMMENT 'Snapshot nama produk',
+    `field` ENUM('price', 'original_price', 'cost_price') NOT NULL,
+    `old_value` DECIMAL(12,2) NULL DEFAULT NULL,
+    `new_value` DECIMAL(12,2) NULL DEFAULT NULL,
+    `source` ENUM('edit', 'restock') NOT NULL COMMENT 'edit = Manajemen Barang, restock = harga beli dari restock',
+    `reference_type` VARCHAR(50) NULL DEFAULT NULL,
+    `reference_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `reference_number` VARCHAR(50) NULL DEFAULT NULL,
+    `staff_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    KEY `product_price_histories_product_created_index` (`product_id`, `created_at`),
+    CONSTRAINT `product_price_histories_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `product_price_histories_staff_id_foreign` FOREIGN KEY (`staff_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 27. Migrations (Laravel internal)
@@ -733,6 +818,12 @@ INSERT INTO `stock_receipt_items` (`stock_receipt_id`, `product_id`, `product_na
 (1, 3, 'Neon Drift 5000', 'PRD-003', 60, 60, 120, '2026-12-01 10:15:00', '2026-12-01 10:15:00'),
 (2, 6, 'Storm Breaker Kit', 'PRD-006', 10, 15, 25, '2026-12-03 14:40:00', '2026-12-03 14:40:00'),
 (2, 4, 'Quantum Coil RDA', 'PRD-004', 12, 18, 30, '2026-12-03 14:40:00', '2026-12-03 14:40:00');
+
+-- Rekening buku besar (sama dengan seed mock; pesanan contoh hanya ada di mock, jadi ledger_entries di sini kosong)
+INSERT INTO `accounts` (`name`, `type`, `account_number`, `opening_balance`, `payment_methods`, `status`, `note`, `created_at`, `updated_at`) VALUES
+('Kas Toko', 'cash', NULL, 2000000.00, '["cash"]', 'active', 'Laci kasir', NOW(), NOW()),
+('Bank BCA', 'bank', NULL, 15000000.00, '["card","transfer"]', 'active', NULL, NOW(), NOW()),
+('E-Wallet (QRIS)', 'ewallet', NULL, 0.00, '["ewallet"]', 'active', NULL, NOW(), NOW());
 
 -- Coupon Sample
 INSERT INTO `coupons` (`code`, `description`, `type`, `value`, `is_active`, `created_at`, `updated_at`) VALUES

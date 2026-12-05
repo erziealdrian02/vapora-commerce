@@ -51,6 +51,12 @@ const SidebarContent = ({ user, getNavClass, setSidebarOpen }) => (
                 Riwayat Restock
             </Link>
 
+            <div className="text-xs font-medium text-text-muted px-3 pt-4 mb-1">Keuangan</div>
+            <Link href="/admin/ledger" className={getNavClass('/admin/ledger')} onClick={() => setSidebarOpen && setSidebarOpen(false)}>
+                <svg className="w-[1.125rem] h-[1.125rem] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M12 6.253v13M12 6.253C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                Buku Besar
+            </Link>
+
             <div className="text-xs font-medium text-text-muted px-3 pt-4 mb-1">Catalog</div>
             <Link href="/admin/products" className={getNavClass('/admin/products')} onClick={() => setSidebarOpen && setSidebarOpen(false)}>
                 <svg className="w-[1.125rem] h-[1.125rem] shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
@@ -170,7 +176,7 @@ export default function AdminLayout({ header, children }) {
             </div>
 
             <AdminDialog show={confirmReset} onClose={() => setConfirmReset(false)} title="Reset data mock?">
-                <p className="text-sm text-text-secondary">Semua perubahan barang, kategori, merek dan user di browser ini dikembalikan ke data awal dari seed SQL.</p>
+                <p className="text-sm text-text-secondary">Semua perubahan barang, kategori, merek, user, pesanan, restock, riwayat harga dan buku besar di browser ini dikembalikan ke data awal dari seed SQL.</p>
                 <DialogActions onCancel={() => setConfirmReset(false)} submitLabel="Reset" danger onSubmit={() => { db.reset(); setConfirmReset(false); showAlert('Data mock dikembalikan ke awal'); }} />
             </AdminDialog>
         </div>

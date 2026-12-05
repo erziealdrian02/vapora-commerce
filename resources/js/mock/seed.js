@@ -1,6 +1,8 @@
 // Prices are whole rupiah (IDR).
 // Initial mock data, copied from the seed section of database/vaporix_schema.sql.
 // Keep the two in sync when either changes.
+import { backfillOrderEntries } from './ledgerRules';
+
 const t = '2026-01-01T00:00:00.000Z';
 const stamp = { created_at: t, updated_at: t };
 
@@ -107,4 +109,17 @@ const stock_receipts = [
     restock(2, 'RST-20261203-0001', '2026-12-03', '14:40', 'Restock GeekVape', [[6, 10], [4, 12]]),
 ];
 
-export default { brands, categories, products, users, orders, stock_receipts };
+// Buku besar: rekening (accounts) and money in/out (ledger_entries).
+// payment_methods: which orders.payment_method values land in this account. Mock-only field until the backend exists.
+const accounts = [
+    { id: 1, name: 'Kas Toko', type: 'cash', account_number: null, opening_balance: 2000000, payment_methods: ['cash'], status: 'active', note: 'Laci kasir', ...stamp },
+    { id: 2, name: 'Bank BCA', type: 'bank', account_number: null, opening_balance: 15000000, payment_methods: ['card', 'transfer'], status: 'active', note: null, ...stamp },
+    { id: 3, name: 'E-Wallet (QRIS)', type: 'ewallet', account_number: null, opening_balance: 0, payment_methods: ['ewallet'], status: 'active', note: null, ...stamp },
+];
+// The sample orders already marked paid, so the balances start consistent with Pesanan List
+const ledger_entries = backfillOrderEntries(orders, accounts);
+
+// Every change to a product's selling price (edit in Barang) or purchase price (restock)
+const product_price_histories = [];
+
+export default { brands, categories, products, users, orders, stock_receipts, accounts, ledger_entries, product_price_histories };

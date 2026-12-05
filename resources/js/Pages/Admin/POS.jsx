@@ -6,6 +6,7 @@ import { useAlert } from '@/Contexts/AlertContext';
 import AdminDialog, { inputClass, labelClass } from '@/Components/AdminDialog';
 import PosReceipt, { PAYMENT_METHODS, PrintArea, printReceipt } from '@/Components/PosReceipt';
 import { rupiah, toRupiah } from '@/lib/money';
+import { postOrderPayment } from '@/lib/ledger';
 
 const TAX_RATE = 0.11; // PPN
 // All money is whole rupiah, so integer math never drifts
@@ -102,6 +103,10 @@ export default function POS() {
             paid_at: now.toISOString(),
             status: 'completed',
         });
+        // Buku besar: the money lands in the account that takes this payment method
+        if (postOrderPayment(order, 'unpaid', 'paid', staff) === false) {
+            showAlert(`Tidak ada rekening aktif untuk pembayaran ${PAYMENT_METHODS[method] ?? method}. Penjualan ini tidak tercatat di buku besar`, 'error');
+        }
 
         cart.forEach((i) => {
             const stock = stockOf(i.id) - i.qty;

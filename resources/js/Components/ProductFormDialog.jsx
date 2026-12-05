@@ -1,6 +1,47 @@
 import { useState } from 'react';
+import { usePage } from '@inertiajs/react';
 import { db, useTable } from '@/mock/db';
 import AdminDialog, { DialogActions, inputClass, labelClass, slugify } from '@/Components/AdminDialog';
+import CostChange from '@/Components/CostChange';
+import { logPriceChange } from '@/lib/ledger';
+import { rupiah } from '@/lib/money';
+
+const PRICE_FIELDS = { price: 'Harga jual', original_price: 'Harga coret', cost_price: 'Harga beli' };
+
+/** Price changes of one product, newest first: selling price from edits here, purchase price from restocks. */
+function PriceHistory({ product }) {
+    const rows = useTable('product_price_histories')
+        .filter((h) => h.product_id === product.id)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at));
+    return (
+        <div className="sm:col-span-2 rounded-xl border border-border bg-dark/50 p-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                <span className="text-sm font-medium text-text-primary">Riwayat harga</span>
+                <span className="text-xs text-text-muted tabular-nums">
+                    Harga beli terakhir: {product.cost_price != null ? <span className="text-text-primary">{rupiah(product.cost_price)}</span> : 'belum ada'} (dari restock)
+                </span>
+            </div>
+            {rows.length === 0 ? (
+                <p className="text-xs text-text-muted">Belum ada perubahan harga tercatat.</p>
+            ) : (
+                <ul className="divide-y divide-border/60 max-h-48 overflow-y-auto text-xs">
+                    {rows.map((h) => (
+                        <li key={h.id} className="py-1.5 flex flex-wrap justify-between gap-x-3 gap-y-0.5">
+                            <span className="text-text-secondary">
+                                {new Date(h.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })} · {PRICE_FIELDS[h.field] ?? h.field}
+                                <span className="text-text-muted"> · {h.source === 'restock' ? `restock ${h.reference_number ?? ''}` : `diubah ${h.staff_name}`}</span>
+                            </span>
+                            <span className="tabular-nums whitespace-nowrap">
+                                <span className="text-text-muted">{h.old_value != null ? rupiah(h.old_value) : '-'}</span> → <span className="text-text-primary">{h.new_value != null ? rupiah(h.new_value) : '-'}</span>{' '}
+                                <CostChange now={h.new_value} before={h.old_value} />
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
 
 export const PRODUCT_STATUS = {
     active: { label: 'Active', cls: 'bg-emerald-400/10 text-emerald-400' },
@@ -30,6 +71,7 @@ export default function ProductFormDialog({ product, onClose, onSaved, restock =
     const brands = useTable('brands');
     const [form, setForm] = useState(() => (product ? toForm(product) : null));
     const [error, setError] = useState('');
+    const staff = usePage().props.auth.user;
     const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
     // Next free PRD-### as a hint
@@ -61,6 +103,9 @@ export default function ProductFormDialog({ product, onClose, onSaved, restock =
             rating: form.rating ?? 0, total_reviews: form.total_reviews ?? 0,
         };
         if (form.id) {
+            // Selling price is set only here, so every change is logged for the price history
+            ['price', 'original_price'].forEach((field) =>
+                logPriceChange({ product: { id: form.id, name }, field, oldValue: product[field], newValue: row[field], source: 'edit' }, staff));
             db.update('products', form.id, row);
             onSaved?.({ ...row, id: form.id }, 0);
         } else {
@@ -91,6 +136,7 @@ export default function ProductFormDialog({ product, onClose, onSaved, restock =
                     </div>
                     <div><label className={labelClass} htmlFor="p-price">Harga jual (Rp)</label><input id="p-price" type="number" step="1000" min="0" className={inputClass} value={form.price} onChange={set('price')} required /></div>
                     <div><label className={labelClass} htmlFor="p-orig">Harga coret (Rp)</label><input id="p-orig" type="number" step="1000" min="0" className={inputClass} value={form.original_price} onChange={set('original_price')} placeholder="Kosongkan jika tidak diskon" /></div>
+                    {form.id && <PriceHistory product={product} />}
                     {restock ? (
                         <div><label className={labelClass} htmlFor="p-qtyin">Jumlah masuk</label><input id="p-qtyin" type="number" step="1" min="0" className={inputClass} value={form.qtyIn} onChange={set('qtyIn')} placeholder="0" /></div>
                     ) : (

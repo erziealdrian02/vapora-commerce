@@ -4,9 +4,12 @@ import { useState } from 'react';
 import { useTable } from '@/mock/db';
 import { inputClass } from '@/Components/AdminDialog';
 import { fmtDay, fmtTime, num } from '@/lib/format';
+import { rupiah } from '@/lib/money';
+import CostChange from '@/Components/CostChange';
 
 export default function RestockHistory() {
     const receipts = useTable('stock_receipts');
+    const accounts = useTable('accounts');
     const [dayFilter, setDayFilter] = useState('');
     // ?open=<id> after saving a restock, so the new receipt is shown expanded
     const [openId, setOpenId] = useState(() => Number(new URLSearchParams(window.location.search).get('open')) || null);
@@ -73,7 +76,7 @@ export default function RestockHistory() {
                                                 </div>
                                                 <div className="text-right shrink-0 tabular-nums">
                                                     <div className="text-sm font-semibold text-emerald-400">+{num(r.total_quantity)}</div>
-                                                    <div className="text-xs text-text-muted">{r.items.length} barang</div>
+                                                    <div className="text-xs text-text-muted">{r.items.length} barang{r.total_cost != null ? ` · ${rupiah(r.total_cost)}` : ''}</div>
                                                 </div>
                                                 <svg className={`w-4 h-4 text-text-secondary shrink-0 transition-transform ${open ? 'rotate-90' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" /></svg>
                                             </button>
@@ -85,6 +88,7 @@ export default function RestockHistory() {
                                                                 <th className="text-left font-medium py-1.5">Barang</th>
                                                                 <th className="text-left font-medium py-1.5">SKU</th>
                                                                 <th className="text-right font-medium py-1.5">Masuk</th>
+                                                                <th className="text-right font-medium py-1.5 pl-3">Harga beli /unit</th>
                                                                 <th className="text-right font-medium py-1.5">Stok</th>
                                                             </tr>
                                                         </thead>
@@ -94,11 +98,28 @@ export default function RestockHistory() {
                                                                     <td className="py-1.5 text-text-primary">{i.product_name}</td>
                                                                     <td className="py-1.5 text-text-muted font-mono text-xs">{i.sku ?? '-'}</td>
                                                                     <td className="py-1.5 text-right text-emerald-400 tabular-nums">+{num(i.quantity)}</td>
+                                                                    <td className="py-1.5 pl-3 text-right tabular-nums whitespace-nowrap">
+                                                                        {i.unit_cost != null ? (
+                                                                            <>
+                                                                                <span className="text-text-primary">{rupiah(i.unit_cost)}</span>
+                                                                                <CostChange now={i.unit_cost} before={i.cost_before} className="block text-xs" />
+                                                                            </>
+                                                                        ) : <span className="text-text-muted">-</span>}
+                                                                    </td>
                                                                     <td className="py-1.5 text-right text-text-secondary tabular-nums whitespace-nowrap">{num(i.stock_before)} → <span className="text-text-primary">{num(i.stock_after)}</span></td>
                                                                 </tr>
                                                             ))}
                                                         </tbody>
                                                     </table>
+                                                    {r.total_cost != null && (
+                                                        <p className="text-xs text-text-secondary py-2 border-t border-border/60 mt-1 tabular-nums">
+                                                            Total harga beli <span className="text-text-primary font-medium">{rupiah(r.total_cost)}</span>
+                                                            {' · '}
+                                                            {r.paid_account_id
+                                                                ? <>dibayar dari <Link href={`/admin/ledger?account=${r.paid_account_id}`} className="text-primary hover:underline">{accounts.find((a) => a.id === r.paid_account_id)?.name ?? 'rekening terhapus'}</Link></>
+                                                                : 'tidak dicatat di buku besar'}
+                                                        </p>
+                                                    )}
                                                 </div>
                                             )}
                                         </div>

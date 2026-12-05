@@ -6,13 +6,18 @@ import { useAlert } from '@/Contexts/AlertContext';
 import AdminDialog, { DialogActions, inputClass, labelClass } from '@/Components/AdminDialog';
 import ProductFormDialog from '@/Components/ProductFormDialog';
 import { fmtDay, num, today } from '@/lib/format';
+import { rupiah } from '@/lib/money';
+import { logPriceChange, postRestockPayment } from '@/lib/ledger';
+import CostChange from '@/Components/CostChange';
 
 const MAX_QTY = 100000;
+const MAX_COST = 1000000000;
 const LOW_STOCK = 10;
 
 export default function Restock() {
     const products = useTable('products');
     const receipts = useTable('stock_receipts');
+    const accounts = useTable('accounts').filter((a) => a.status === 'active');
     const staff = usePage().props.auth.user;
     const { showAlert } = useAlert();
 
@@ -20,6 +25,8 @@ export default function Restock() {
     const [query, setQuery] = useState('');
     const [lowOnly, setLowOnly] = useState(false);
     const [qty, setQty] = useState({}); // productId -> input string
+    const [cost, setCost] = useState({}); // productId -> purchase price input; untouched = last purchase price
+    const [payFrom, setPayFrom] = useState(''); // account id paying for this restock, '' = not recorded
     const [date, setDate] = useState(today);
     const [note, setNote] = useState('');
     const [confirming, setConfirming] = useState(false);
@@ -46,17 +53,26 @@ export default function Restock() {
         const v = qty[id];
         return v === undefined || v === '' ? 0 : Number(v);
     };
-    const lines = products.filter((p) => parsed(p.id) !== 0).map((p) => ({ product: p, quantity: parsed(p.id) }));
+    // Purchase price (harga beli) is optional. It starts as the last one recorded for the product, so an unchanged price needs no typing.
+    const costInput = (p) => cost[p.id] ?? (parsed(p.id) > 0 && p.cost_price != null ? String(p.cost_price) : '');
+    const parsedCost = (p) => (costInput(p) === '' ? null : Number(costInput(p)));
+    const badCost = (c) => c !== null && (!Number.isInteger(c) || c < 0 || c > MAX_COST);
+    const lines = products.filter((p) => parsed(p.id) !== 0).map((p) => ({ product: p, quantity: parsed(p.id), unitCost: parsedCost(p) }));
     const invalid = lines.find((l) => !Number.isInteger(l.quantity) || l.quantity < 1 || l.quantity > MAX_QTY);
+    const invalidCost = lines.find((l) => badCost(l.unitCost));
     const totalUnits = lines.reduce((s, l) => s + l.quantity, 0);
+    const costed = lines.filter((l) => l.unitCost !== null && !badCost(l.unitCost));
+    const totalCost = costed.reduce((s, l) => s + l.quantity * l.unitCost, 0);
+    const payAccount = totalCost > 0 ? accounts.find((a) => String(a.id) === payFrom) : null;
 
     const setLine = (id, value) => setQty((prev) => ({ ...prev, [id]: value }));
     const bump = (id, delta) => setLine(id, String(Math.max(0, parsed(id) + delta) || ''));
-    const clearForm = () => { setQty({}); setNote(''); setError(''); setDate(today()); };
+    const clearForm = () => { setQty({}); setCost({}); setPayFrom(''); setNote(''); setError(''); setDate(today()); };
 
     const review = () => {
         if (!lines.length) return setError('Isi jumlah masuk minimal untuk satu barang');
         if (invalid) return setError(`Jumlah ${invalid.product.name} harus bilangan bulat 1 sampai ${num(MAX_QTY)}`);
+        if (invalidCost) return setError(`Harga beli ${invalidCost.product.name} harus rupiah bulat, 0 atau lebih`);
         if (!date) return setError('Tanggal masuk wajib diisi');
         if (date > today()) return setError('Tanggal masuk tidak boleh di masa depan');
         setError('');
@@ -66,9 +82,10 @@ export default function Restock() {
     const save = () => {
         const day = date.replaceAll('-', '');
         const seq = receipts.filter((r) => r.received_at === date).length + 1;
-        const items = lines.map(({ product: p, quantity }) => ({
+        const items = lines.map(({ product: p, quantity, unitCost }) => ({
             product_id: p.id, product_name: p.name, sku: p.sku ?? null, quantity,
             stock_before: p.stock, stock_after: p.stock + quantity,
+            unit_cost: unitCost, cost_before: p.cost_price ?? null,
         }));
         const receipt = db.insert('stock_receipts', {
             receipt_number: `RST-${day}-${String(seq).padStart(4, '0')}`,
@@ -77,14 +94,24 @@ export default function Restock() {
             staff_name: staff?.name ?? 'Admin',
             note: note.trim() || null,
             total_quantity: totalUnits,
+            total_cost: costed.length ? totalCost : null,
+            paid_account_id: payAccount?.id ?? null,
             items,
         });
         items.forEach((i) => {
             const p = products.find((x) => x.id === i.product_id);
-            db.update('products', i.product_id, { stock: i.stock_after, ...(p?.status === 'out_of_stock' ? { status: 'active' } : {}) });
+            db.update('products', i.product_id, {
+                stock: i.stock_after,
+                ...(p?.status === 'out_of_stock' ? { status: 'active' } : {}),
+                ...(i.unit_cost !== null ? { cost_price: i.unit_cost } : {}),
+            });
+            if (i.unit_cost !== null) {
+                logPriceChange({ product: p, field: 'cost_price', oldValue: i.cost_before, newValue: i.unit_cost, source: 'restock', reference: { type: 'stock_receipt', id: receipt.id, number: receipt.receipt_number } }, staff);
+            }
         });
+        if (payAccount) postRestockPayment(receipt, payAccount.id, staff);
         setConfirming(false);
-        showAlert(`${receipt.receipt_number}: ${num(totalUnits)} unit masuk`);
+        showAlert(`${receipt.receipt_number}: ${num(totalUnits)} unit masuk${payAccount ? ` · ${rupiah(totalCost)} keluar dari ${payAccount.name}` : ''}`);
         router.visit(`/admin/restock/history?open=${receipt.id}`);
     };
 
@@ -117,6 +144,7 @@ export default function Restock() {
                                     <th className="text-left font-medium py-2.5 px-4 sm:px-5">Barang</th>
                                     <th className="text-right font-medium py-2.5 px-3">Stok sekarang</th>
                                     <th className="text-center font-medium py-2.5 px-3">Masuk</th>
+                                    <th className="text-right font-medium py-2.5 px-3">Harga beli /unit <span className="font-normal">(opsional)</span></th>
                                     <th className="text-right font-medium py-2.5 px-4 sm:px-5">Stok baru</th>
                                 </tr>
                             </thead>
@@ -124,6 +152,7 @@ export default function Restock() {
                                 {visible.map((p) => {
                                     const n = parsed(p.id);
                                     const bad = n !== 0 && (!Number.isInteger(n) || n < 1 || n > MAX_QTY);
+                                    const c = parsedCost(p);
                                     return (
                                         <tr
                                             key={p.id}
@@ -156,6 +185,24 @@ export default function Restock() {
                                                     <button type="button" onClick={() => bump(p.id, 1)} aria-label={`Tambah ${p.name}`} className="w-8 h-8 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-dark transition-colors">+</button>
                                                 </div>
                                             </td>
+                                            <td className="py-2.5 px-3 text-right">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    step="500"
+                                                    inputMode="numeric"
+                                                    value={costInput(p)}
+                                                    onChange={(e) => setCost((prev) => ({ ...prev, [p.id]: e.target.value }))}
+                                                    placeholder={p.cost_price != null ? num(p.cost_price) : '-'}
+                                                    aria-label={`Harga beli per unit ${p.name}`}
+                                                    aria-invalid={badCost(c)}
+                                                    className={`w-28 h-8 bg-dark border rounded-lg px-2 text-right text-sm tabular-nums text-text-primary focus:ring-1 focus:ring-primary ${badCost(c) ? 'border-red-400' : 'border-border focus:border-primary'}`}
+                                                />
+                                                <div className="text-[0.6875rem] mt-0.5 tabular-nums min-h-[1rem]">
+                                                    {n > 0 && <CostChange now={c} before={p.cost_price ?? null} />}
+                                                    {n > 0 && c !== null && p.cost_price == null && <span className="text-text-muted">harga beli pertama</span>}
+                                                </div>
+                                            </td>
                                             <td className="py-2.5 px-4 sm:px-5 text-right tabular-nums">
                                                 {n > 0 && !bad
                                                     ? <span className="text-text-primary font-medium">{num(p.stock + n)} <span className="text-emerald-400 text-xs">+{num(n)}</span></span>
@@ -165,7 +212,7 @@ export default function Restock() {
                                     );
                                 })}
                                 {visible.length === 0 && (
-                                    <tr><td colSpan={4} className="py-10 text-center text-text-secondary">{q || lowOnly ? 'Tidak ada barang yang cocok' : 'Belum ada barang'}</td></tr>
+                                    <tr><td colSpan={5} className="py-10 text-center text-text-secondary">{q || lowOnly ? 'Tidak ada barang yang cocok' : 'Belum ada barang'}</td></tr>
                                 )}
                             </tbody>
                         </table>
@@ -182,6 +229,21 @@ export default function Restock() {
                                 <input id="rs-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Supplier, no. surat jalan, dll" className={inputClass} />
                             </div>
                         </div>
+                        {totalCost > 0 && (
+                            <div className="grid sm:grid-cols-[10rem_1fr] gap-3 items-end">
+                                <div>
+                                    <div className={labelClass}>Total harga beli</div>
+                                    <div className="h-10 flex items-center text-text-primary font-semibold tabular-nums">{rupiah(totalCost)}</div>
+                                </div>
+                                <div>
+                                    <label htmlFor="rs-pay" className={labelClass}>Dibayar dari (buku besar)</label>
+                                    <select id="rs-pay" value={payFrom} onChange={(e) => setPayFrom(e.target.value)} className={inputClass}>
+                                        <option value="">Jangan catat (belum dibayar / tempo)</option>
+                                        {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                                    </select>
+                                </div>
+                            </div>
+                        )}
                         {error && <p className="text-sm text-red-400" role="alert">{error}</p>}
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <p className="text-sm text-text-secondary tabular-nums">
@@ -208,14 +270,26 @@ export default function Restock() {
                     {fmtDay(date)}{note.trim() ? ` · ${note.trim()}` : ''}
                 </p>
                 <ul className="bg-dark border border-border rounded-xl divide-y divide-border/60 max-h-64 overflow-y-auto text-sm">
-                    {lines.map(({ product: p, quantity }) => (
-                        <li key={p.id} className="flex justify-between gap-3 px-3 py-2">
-                            <span className="text-text-primary truncate">{p.name}</span>
-                            <span className="tabular-nums whitespace-nowrap text-text-secondary">{num(p.stock)} → <span className="text-text-primary">{num(p.stock + quantity)}</span> <span className="text-emerald-400">+{num(quantity)}</span></span>
+                    {lines.map(({ product: p, quantity, unitCost }) => (
+                        <li key={p.id} className="px-3 py-2">
+                            <div className="flex justify-between gap-3">
+                                <span className="text-text-primary truncate">{p.name}</span>
+                                <span className="tabular-nums whitespace-nowrap text-text-secondary">{num(p.stock)} → <span className="text-text-primary">{num(p.stock + quantity)}</span> <span className="text-emerald-400">+{num(quantity)}</span></span>
+                            </div>
+                            {unitCost !== null && (
+                                <div className="text-xs text-text-muted tabular-nums">
+                                    Harga beli {rupiah(unitCost)} <CostChange now={unitCost} before={p.cost_price ?? null} />
+                                </div>
+                            )}
                         </li>
                     ))}
                 </ul>
                 <p className="text-sm text-text-primary mt-3 tabular-nums">Total {num(totalUnits)} unit dari {lines.length} barang</p>
+                {totalCost > 0 && (
+                    <p className="text-sm text-text-secondary mt-1 tabular-nums">
+                        Harga beli {rupiah(totalCost)} · {payAccount ? <>keluar dari <span className="text-text-primary">{payAccount.name}</span></> : 'tidak dicatat di buku besar'}
+                    </p>
+                )}
                 <DialogActions onCancel={() => setConfirming(false)} submitLabel="Simpan" onSubmit={save} />
             </AdminDialog>
         </AdminLayout>

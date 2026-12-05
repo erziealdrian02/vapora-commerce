@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import seed from './seed';
+import { backfillOrderEntries } from './ledgerRules';
 
 // Mock database in the browser (localStorage), shaped like the MySQL tables in
 // database/vaporix_schema.sql. Admin CRUD writes here, the storefront reads from here.
@@ -18,7 +19,7 @@ function load() {
     return { ...structuredClone(seed), _v: VERSION };
 }
 
-const VERSION = 3;
+const VERSION = 4;
 const USD_TO_IDR = 16000; // only for converting rows saved before v3
 
 // Bring data saved by an older build up to date without touching what the user changed.
@@ -68,6 +69,9 @@ function migrate(s) {
             }),
         };
     }
+    // v4: buku besar. accounts and product_price_histories arrive from the seed through load();
+    // every order this browser already has as paid (POS sales included) gets its "in" entry, so balances add up.
+    if (v < 4) s = { ...s, ledger_entries: backfillOrderEntries(s.orders, s.accounts) };
     return { ...s, _v: VERSION };
 }
 

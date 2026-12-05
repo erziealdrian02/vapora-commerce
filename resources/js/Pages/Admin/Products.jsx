@@ -70,6 +70,7 @@ export default function Products() {
                                     <td className="py-4 px-6 text-right tabular-nums">
                                         <div className="text-sm font-medium text-text-primary">{rupiah(p.price)}</div>
                                         {p.original_price && <div className="text-xs text-text-muted line-through">{rupiah(p.original_price)}</div>}
+                                        {p.cost_price != null && <div className="text-xs text-text-muted">Beli {rupiah(p.cost_price)}</div>}
                                     </td>
                                     <td className={`py-4 px-6 text-right text-sm tabular-nums ${p.stock < 10 ? 'text-amber-400' : 'text-text-primary'}`}>{p.stock}</td>
                                     <td className="py-4 px-6">

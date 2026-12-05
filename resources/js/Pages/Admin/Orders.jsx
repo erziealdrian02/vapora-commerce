@@ -1,5 +1,5 @@
 import AdminLayout from '@/Layouts/AdminLayout';
-import { Head } from '@inertiajs/react';
+import { Head, usePage } from '@inertiajs/react';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import { db, useTable } from '@/mock/db';
@@ -7,6 +7,7 @@ import { useAlert } from '@/Contexts/AlertContext';
 import { inputClass } from '@/Components/AdminDialog';
 import { PAYMENT_METHODS, PrintArea, printReceipt } from '@/Components/PosReceipt';
 import { rupiah as money } from '@/lib/money';
+import { postOrderPayment } from '@/lib/ledger';
 
 const STATUS = {
     pending: { label: 'Pending', cls: 'bg-amber-400/10 text-amber-400 border-amber-400/20' },
@@ -31,7 +32,9 @@ export default function Orders() {
     });
     const [sourceFilter, setSourceFilter] = useState('all');
     const [query, setQuery] = useState('');
-    const [openId, setOpenId] = useState(null);
+    // ?open=<id> (link from Buku Besar) opens that order
+    const [openId, setOpenId] = useState(() => Number(new URLSearchParams(window.location.search).get('open')) || null);
+    const staff = usePage().props.auth.user;
     const [printOrder, setPrintOrder] = useState(null);
 
     const q = query.trim().toLowerCase();
@@ -50,7 +53,13 @@ export default function Orders() {
     const setPayment = (o, payment_status) => {
         const paid = payment_status === 'paid';
         db.update('orders', o.id, { payment_status, paid_at: paid ? (o.paid_at ?? new Date().toISOString()) : o.paid_at, paid_amount: paid ? (o.paid_amount ?? o.grand_total) : o.paid_amount });
-        showAlert(`${o.order_number}: pembayaran ${PAYMENT_STATUS[payment_status].toLowerCase()}`);
+        // Buku besar: lunas = money in, refund or back to unpaid = money out of the same account
+        const posted = postOrderPayment({ ...o, payment_status }, o.payment_status, payment_status, staff);
+        if (posted === false) {
+            showAlert(`${o.order_number}: pembayaran ${PAYMENT_STATUS[payment_status].toLowerCase()}, tapi tidak tercatat di buku besar (belum ada rekening untuk ${PAYMENT_METHODS[o.payment_method] ?? o.payment_method})`, 'error');
+        } else {
+            showAlert(`${o.order_number}: pembayaran ${PAYMENT_STATUS[payment_status].toLowerCase()}${posted ? ' · tercatat di buku besar' : ''}`);
+        }
     };
 
     // Render the receipt into <body> synchronously, so it can be measured, then open the print dialog
