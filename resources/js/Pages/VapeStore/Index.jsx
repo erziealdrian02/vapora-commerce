@@ -1,7 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
 import VapeStoreLayout from '@/Layouts/VapeStoreLayout';
 import CompactProductCard from '@/Components/CompactProductCard';
-import { useStoreProducts } from '@/mock/db';
+import { useStoreProducts, useTable } from '@/mock/db';
+import { categoryTree, shopPath } from '@/lib/catalog';
 import { rupiah } from '@/lib/money';
 
 // Soft edge so the photo's own backdrop melts into the panel instead of showing a hard square
@@ -36,7 +37,7 @@ export default function Index() {
     const products = useStoreProducts();
     const heroProduct = products[0];
     const featuredProducts = products.slice(0, 6);
-    const categories = [...new Set(products.map((p) => p.category))];
+    const groups = categoryTree(useTable('categories'), products).filter((g) => g.count > 0);
     return (
         <VapeStoreLayout>
             <Head title="Pod systems, box mods and RDAs" />
@@ -46,11 +47,11 @@ export default function Index() {
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-5 md:gap-12 lg:gap-16 items-center">
                     <div className="min-w-0">
                         {/* Phones: category chips, swipe sideways */}
-                        <nav aria-label="Categories" className="md:hidden -mx-4 px-4 mb-4 flex gap-2 scroll-slider scroll-px-4">
-                            <Link href="/shop" className="h-8 px-3 inline-flex items-center rounded-full bg-primary text-on-primary text-xs font-medium whitespace-nowrap">All</Link>
-                            {categories.map((c) => (
-                                <Link key={c} href={`/shop?category=${encodeURIComponent(c)}`} className="h-8 px-3 inline-flex items-center rounded-full bg-surface border border-border text-text-secondary text-xs whitespace-nowrap hover:text-text-primary">
-                                    {c}
+                        <nav aria-label="Kategori" className="md:hidden -mx-4 px-4 mb-4 flex gap-2 scroll-slider scroll-px-4">
+                            <Link href="/shop" className="h-8 px-3 inline-flex items-center rounded-full bg-primary text-on-primary text-xs font-medium whitespace-nowrap">Semua</Link>
+                            {groups.map((g) => (
+                                <Link key={g.id} href={shopPath(g, null)} className="h-8 px-3 inline-flex items-center rounded-full bg-surface border border-border text-text-secondary text-xs whitespace-nowrap hover:text-text-primary">
+                                    {g.name}
                                 </Link>
                             ))}
                         </nav>

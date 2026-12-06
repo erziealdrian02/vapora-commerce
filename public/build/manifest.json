@@ -1,45 +1,45 @@
 {
-  "_AdminLayout-C51zBUmL.js": {
-    "file": "assets/AdminLayout-C51zBUmL.js",
+  "_AdminLayout-D2-Gzkc0.js": {
+    "file": "assets/AdminLayout-D2-Gzkc0.js",
     "name": "AdminLayout",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
       "_dialog-CA6Db7AF.js",
-      "_BrandLogo-Cu7Czwyt.js",
-      "_db-BtwgzqHm.js"
+      "_BrandLogo-BEKMhDbk.js",
+      "_db-DenJC7bO.js"
     ]
   },
-  "_AuthenticatedLayout-CWAfb5TQ.js": {
-    "file": "assets/AuthenticatedLayout-CWAfb5TQ.js",
+  "_AuthenticatedLayout-DXhSQMNq.js": {
+    "file": "assets/AuthenticatedLayout-DXhSQMNq.js",
     "name": "AuthenticatedLayout",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
       "_transition-Cn70HN_k.js",
-      "_BrandLogo-Cu7Czwyt.js"
+      "_BrandLogo-BEKMhDbk.js"
     ]
   },
-  "_BrandLogo-Cu7Czwyt.js": {
-    "file": "assets/BrandLogo-Cu7Czwyt.js",
+  "_BrandLogo-BEKMhDbk.js": {
+    "file": "assets/BrandLogo-BEKMhDbk.js",
     "name": "BrandLogo",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx"
     ]
   },
-  "_CatalogTablePage-CYBeUFHH.js": {
-    "file": "assets/CatalogTablePage-CYBeUFHH.js",
+  "_CatalogTablePage-7brTYT3L.js": {
+    "file": "assets/CatalogTablePage-7brTYT3L.js",
     "name": "CatalogTablePage",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_AdminLayout-C51zBUmL.js",
-      "_db-BtwgzqHm.js"
+      "_AdminLayout-D2-Gzkc0.js",
+      "_db-DenJC7bO.js"
     ]
   },
-  "_CompactProductCard-yT_4rc99.js": {
-    "file": "assets/CompactProductCard-yT_4rc99.js",
+  "_CompactProductCard-x9YVjLqX.js": {
+    "file": "assets/CompactProductCard-x9YVjLqX.js",
     "name": "CompactProductCard",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
@@ -54,77 +54,85 @@
       "_money-C8XMNWIl.js"
     ]
   },
-  "_GuestLayout-BIxiPDl9.js": {
-    "file": "assets/GuestLayout-BIxiPDl9.js",
+  "_GuestLayout-d3WUnDl1.js": {
+    "file": "assets/GuestLayout-d3WUnDl1.js",
     "name": "GuestLayout",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_BrandLogo-Cu7Czwyt.js"
+      "_BrandLogo-BEKMhDbk.js"
     ]
   },
-  "_InputLabel-C0NYeMD8.js": {
-    "file": "assets/InputLabel-C0NYeMD8.js",
+  "_InputLabel-BqtVmhAk.js": {
+    "file": "assets/InputLabel-BqtVmhAk.js",
     "name": "InputLabel",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js"
     ]
   },
-  "_PosReceipt-BdiHgwO_.js": {
-    "file": "assets/PosReceipt-BdiHgwO_.js",
+  "_PosReceipt-Pa0T0lSf.js": {
+    "file": "assets/PosReceipt-Pa0T0lSf.js",
     "name": "PosReceipt",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_BrandLogo-Cu7Czwyt.js",
+      "_BrandLogo-BEKMhDbk.js",
       "_money-C8XMNWIl.js"
     ]
   },
-  "_PrimaryButton-FAdiOycI.js": {
-    "file": "assets/PrimaryButton-FAdiOycI.js",
+  "_PrimaryButton-DJCq8YXI.js": {
+    "file": "assets/PrimaryButton-DJCq8YXI.js",
     "name": "PrimaryButton",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js"
     ]
   },
-  "_ProductCard-luNrmkde.js": {
-    "file": "assets/ProductCard-luNrmkde.js",
+  "_ProductCard-QkbfgQoZ.js": {
+    "file": "assets/ProductCard-QkbfgQoZ.js",
     "name": "ProductCard",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "_money-C8XMNWIl.js"
     ]
   },
-  "_ProductFormDialog-BUUZcVtT.js": {
-    "file": "assets/ProductFormDialog-BUUZcVtT.js",
+  "_ProductFormDialog-BpTpV-7-.js": {
+    "file": "assets/ProductFormDialog-BpTpV-7-.js",
     "name": "ProductFormDialog",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_AdminLayout-C51zBUmL.js",
+      "_AdminLayout-D2-Gzkc0.js",
       "_CostChange-jz8wf5tT.js",
-      "_ledger-DKwiwyoM.js",
+      "_catalog-nzF8PO8e.js",
+      "_ledger-DfZG8Qr9.js",
       "_money-C8XMNWIl.js",
-      "_db-BtwgzqHm.js"
+      "_db-DenJC7bO.js"
     ]
   },
-  "_TextInput-BZIthVVv.js": {
-    "file": "assets/TextInput-BZIthVVv.js",
+  "_TextInput-DRFhvZYE.js": {
+    "file": "assets/TextInput-DRFhvZYE.js",
     "name": "TextInput",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js"
     ]
   },
-  "_VapeStoreLayout-DUhhqYU-.js": {
-    "file": "assets/VapeStoreLayout-DUhhqYU-.js",
+  "_VapeStoreLayout-DaBOYBcj.js": {
+    "file": "assets/VapeStoreLayout-DaBOYBcj.js",
     "name": "VapeStoreLayout",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_BrandLogo-Cu7Czwyt.js"
+      "_BrandLogo-BEKMhDbk.js"
     ]
   },
-  "_db-BtwgzqHm.js": {
-    "file": "assets/db-BtwgzqHm.js",
+  "_catalog-nzF8PO8e.js": {
+    "file": "assets/catalog-nzF8PO8e.js",
+    "name": "catalog",
+    "imports": [
+      "_money-C8XMNWIl.js"
+    ]
+  },
+  "_db-DenJC7bO.js": {
+    "file": "assets/db-DenJC7bO.js",
     "name": "db",
     "imports": [
       "_jsx-runtime-BZhWhzCf.js"
@@ -146,11 +154,11 @@
     "file": "assets/jsx-runtime-BZhWhzCf.js",
     "name": "jsx-runtime"
   },
-  "_ledger-DKwiwyoM.js": {
-    "file": "assets/ledger-DKwiwyoM.js",
+  "_ledger-DfZG8Qr9.js": {
+    "file": "assets/ledger-DfZG8Qr9.js",
     "name": "ledger",
     "imports": [
-      "_db-BtwgzqHm.js"
+      "_db-DenJC7bO.js"
     ]
   },
   "_money-C8XMNWIl.js": {
@@ -165,27 +173,27 @@
     ]
   },
   "resources/js/Pages/Admin/Brands.jsx": {
-    "file": "assets/Brands-CO7UIGEV.js",
+    "file": "assets/Brands-3yRxR69C.js",
     "name": "Brands",
     "src": "resources/js/Pages/Admin/Brands.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_CatalogTablePage-CYBeUFHH.js"
+      "_CatalogTablePage-7brTYT3L.js"
     ]
   },
   "resources/js/Pages/Admin/Categories.jsx": {
-    "file": "assets/Categories-BSnIqAXZ.js",
+    "file": "assets/Categories-ClyjEH0K.js",
     "name": "Categories",
     "src": "resources/js/Pages/Admin/Categories.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_CatalogTablePage-CYBeUFHH.js"
+      "_CatalogTablePage-7brTYT3L.js"
     ]
   },
   "resources/js/Pages/Admin/Dashboard.jsx": {
-    "file": "assets/Dashboard-zaYP9IF3.js",
+    "file": "assets/Dashboard-C0DJFd_B.js",
     "name": "Dashboard",
     "src": "resources/js/Pages/Admin/Dashboard.jsx",
     "isDynamicEntry": true,
@@ -193,225 +201,225 @@
       "_jsx-runtime-BZhWhzCf.js",
       "_dialog-CA6Db7AF.js",
       "_transition-Cn70HN_k.js",
-      "_AdminLayout-C51zBUmL.js",
+      "_AdminLayout-D2-Gzkc0.js",
       "_money-C8XMNWIl.js",
-      "_db-BtwgzqHm.js"
+      "_db-DenJC7bO.js"
     ]
   },
   "resources/js/Pages/Admin/Ledger.jsx": {
-    "file": "assets/Ledger-pHdiYKEh.js",
+    "file": "assets/Ledger-DOGNv9aE.js",
     "name": "Ledger",
     "src": "resources/js/Pages/Admin/Ledger.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_AdminLayout-C51zBUmL.js",
-      "_PosReceipt-BdiHgwO_.js",
+      "_AdminLayout-D2-Gzkc0.js",
+      "_PosReceipt-Pa0T0lSf.js",
       "_format-BAU1RdXu.js",
-      "_ledger-DKwiwyoM.js",
+      "_ledger-DfZG8Qr9.js",
       "_money-C8XMNWIl.js",
-      "_db-BtwgzqHm.js"
+      "_db-DenJC7bO.js"
     ]
   },
   "resources/js/Pages/Admin/Orders.jsx": {
-    "file": "assets/Orders-BSKmios-.js",
+    "file": "assets/Orders-Bmb5DHov.js",
     "name": "Orders",
     "src": "resources/js/Pages/Admin/Orders.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_AdminLayout-C51zBUmL.js",
-      "_PosReceipt-BdiHgwO_.js",
-      "_ledger-DKwiwyoM.js",
+      "_AdminLayout-D2-Gzkc0.js",
+      "_PosReceipt-Pa0T0lSf.js",
+      "_ledger-DfZG8Qr9.js",
       "_money-C8XMNWIl.js",
-      "_db-BtwgzqHm.js"
+      "_db-DenJC7bO.js"
     ]
   },
   "resources/js/Pages/Admin/POS.jsx": {
-    "file": "assets/POS-DIU8k1Au.js",
+    "file": "assets/POS-Ikrc8vVm.js",
     "name": "POS",
     "src": "resources/js/Pages/Admin/POS.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_AdminLayout-C51zBUmL.js",
-      "_PosReceipt-BdiHgwO_.js",
-      "_ledger-DKwiwyoM.js",
+      "_AdminLayout-D2-Gzkc0.js",
+      "_PosReceipt-Pa0T0lSf.js",
+      "_ledger-DfZG8Qr9.js",
       "_money-C8XMNWIl.js",
-      "_db-BtwgzqHm.js"
+      "_db-DenJC7bO.js"
     ]
   },
   "resources/js/Pages/Admin/Products.jsx": {
-    "file": "assets/Products-qTVhxQ2q.js",
+    "file": "assets/Products-D9BvNx29.js",
     "name": "Products",
     "src": "resources/js/Pages/Admin/Products.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_AdminLayout-C51zBUmL.js",
-      "_ProductFormDialog-BUUZcVtT.js",
+      "_AdminLayout-D2-Gzkc0.js",
+      "_ProductFormDialog-BpTpV-7-.js",
       "_money-C8XMNWIl.js",
-      "_db-BtwgzqHm.js"
+      "_db-DenJC7bO.js"
     ]
   },
   "resources/js/Pages/Admin/Restock.jsx": {
-    "file": "assets/Restock-DbTX-G9o.js",
+    "file": "assets/Restock-BbfCuvHm.js",
     "name": "Restock",
     "src": "resources/js/Pages/Admin/Restock.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_AdminLayout-C51zBUmL.js",
+      "_AdminLayout-D2-Gzkc0.js",
       "_CostChange-jz8wf5tT.js",
-      "_ProductFormDialog-BUUZcVtT.js",
+      "_ProductFormDialog-BpTpV-7-.js",
       "_format-BAU1RdXu.js",
-      "_ledger-DKwiwyoM.js",
+      "_ledger-DfZG8Qr9.js",
       "_money-C8XMNWIl.js",
-      "_db-BtwgzqHm.js"
+      "_db-DenJC7bO.js"
     ]
   },
   "resources/js/Pages/Admin/RestockHistory.jsx": {
-    "file": "assets/RestockHistory-D8rWe6HA.js",
+    "file": "assets/RestockHistory-BX2dKJJd.js",
     "name": "RestockHistory",
     "src": "resources/js/Pages/Admin/RestockHistory.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_AdminLayout-C51zBUmL.js",
+      "_AdminLayout-D2-Gzkc0.js",
       "_CostChange-jz8wf5tT.js",
       "_format-BAU1RdXu.js",
       "_money-C8XMNWIl.js",
-      "_db-BtwgzqHm.js"
+      "_db-DenJC7bO.js"
     ]
   },
   "resources/js/Pages/Admin/Users.jsx": {
-    "file": "assets/Users-Afestw7z.js",
+    "file": "assets/Users-dxUk7Z1_.js",
     "name": "Users",
     "src": "resources/js/Pages/Admin/Users.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_AdminLayout-C51zBUmL.js",
-      "_db-BtwgzqHm.js"
+      "_AdminLayout-D2-Gzkc0.js",
+      "_db-DenJC7bO.js"
     ]
   },
   "resources/js/Pages/Admin/WebSettings.jsx": {
-    "file": "assets/WebSettings-BTJK_z-6.js",
+    "file": "assets/WebSettings-BmwmzFxU.js",
     "name": "WebSettings",
     "src": "resources/js/Pages/Admin/WebSettings.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_AdminLayout-C51zBUmL.js",
-      "_BrandLogo-Cu7Czwyt.js"
+      "_AdminLayout-D2-Gzkc0.js",
+      "_BrandLogo-BEKMhDbk.js"
     ]
   },
   "resources/js/Pages/Auth/ConfirmPassword.jsx": {
-    "file": "assets/ConfirmPassword-Cn_WWqlX.js",
+    "file": "assets/ConfirmPassword-CtaUXPOW.js",
     "name": "ConfirmPassword",
     "src": "resources/js/Pages/Auth/ConfirmPassword.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_TextInput-BZIthVVv.js",
-      "_InputLabel-C0NYeMD8.js",
-      "_PrimaryButton-FAdiOycI.js",
-      "_GuestLayout-BIxiPDl9.js"
+      "_TextInput-DRFhvZYE.js",
+      "_InputLabel-BqtVmhAk.js",
+      "_PrimaryButton-DJCq8YXI.js",
+      "_GuestLayout-d3WUnDl1.js"
     ]
   },
   "resources/js/Pages/Auth/ForgotPassword.jsx": {
-    "file": "assets/ForgotPassword-CBOq51FR.js",
+    "file": "assets/ForgotPassword-Dq9hQ9VT.js",
     "name": "ForgotPassword",
     "src": "resources/js/Pages/Auth/ForgotPassword.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_TextInput-BZIthVVv.js",
-      "_PrimaryButton-FAdiOycI.js",
-      "_GuestLayout-BIxiPDl9.js"
+      "_TextInput-DRFhvZYE.js",
+      "_PrimaryButton-DJCq8YXI.js",
+      "_GuestLayout-d3WUnDl1.js"
     ]
   },
   "resources/js/Pages/Auth/Login.jsx": {
-    "file": "assets/Login-Dt3Qmiik.js",
+    "file": "assets/Login-BQCgRObG.js",
     "name": "Login",
     "src": "resources/js/Pages/Auth/Login.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_TextInput-BZIthVVv.js",
-      "_InputLabel-C0NYeMD8.js",
-      "_PrimaryButton-FAdiOycI.js",
-      "_GuestLayout-BIxiPDl9.js"
+      "_TextInput-DRFhvZYE.js",
+      "_InputLabel-BqtVmhAk.js",
+      "_PrimaryButton-DJCq8YXI.js",
+      "_GuestLayout-d3WUnDl1.js"
     ]
   },
   "resources/js/Pages/Auth/Register.jsx": {
-    "file": "assets/Register-CKP8Szhd.js",
+    "file": "assets/Register-BDcO94q1.js",
     "name": "Register",
     "src": "resources/js/Pages/Auth/Register.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_TextInput-BZIthVVv.js",
-      "_InputLabel-C0NYeMD8.js",
-      "_PrimaryButton-FAdiOycI.js",
-      "_GuestLayout-BIxiPDl9.js"
+      "_TextInput-DRFhvZYE.js",
+      "_InputLabel-BqtVmhAk.js",
+      "_PrimaryButton-DJCq8YXI.js",
+      "_GuestLayout-d3WUnDl1.js"
     ]
   },
   "resources/js/Pages/Auth/ResetPassword.jsx": {
-    "file": "assets/ResetPassword-C_7DKyGf.js",
+    "file": "assets/ResetPassword-pzFu4a1K.js",
     "name": "ResetPassword",
     "src": "resources/js/Pages/Auth/ResetPassword.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_TextInput-BZIthVVv.js",
-      "_InputLabel-C0NYeMD8.js",
-      "_PrimaryButton-FAdiOycI.js",
-      "_GuestLayout-BIxiPDl9.js"
+      "_TextInput-DRFhvZYE.js",
+      "_InputLabel-BqtVmhAk.js",
+      "_PrimaryButton-DJCq8YXI.js",
+      "_GuestLayout-d3WUnDl1.js"
     ]
   },
   "resources/js/Pages/Auth/VerifyEmail.jsx": {
-    "file": "assets/VerifyEmail-D0XugbKy.js",
+    "file": "assets/VerifyEmail-0YmNWfcA.js",
     "name": "VerifyEmail",
     "src": "resources/js/Pages/Auth/VerifyEmail.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_PrimaryButton-FAdiOycI.js",
-      "_GuestLayout-BIxiPDl9.js"
+      "_PrimaryButton-DJCq8YXI.js",
+      "_GuestLayout-d3WUnDl1.js"
     ]
   },
   "resources/js/Pages/Dashboard.jsx": {
-    "file": "assets/Dashboard-D6Fj8L8V.js",
+    "file": "assets/Dashboard-D6buUxYe2.js",
     "name": "Dashboard",
     "src": "resources/js/Pages/Dashboard.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_AuthenticatedLayout-CWAfb5TQ.js"
+      "_AuthenticatedLayout-DXhSQMNq.js"
     ]
   },
   "resources/js/Pages/Profile/Edit.jsx": {
-    "file": "assets/Edit-CrYFWZ19.js",
+    "file": "assets/Edit-M53YTndx.js",
     "name": "Edit",
     "src": "resources/js/Pages/Profile/Edit.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/Pages/Profile/Partials/DeleteUserForm.jsx",
-      "_AuthenticatedLayout-CWAfb5TQ.js",
+      "_AuthenticatedLayout-DXhSQMNq.js",
       "resources/js/Pages/Profile/Partials/UpdatePasswordForm.jsx",
       "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.jsx"
     ]
   },
   "resources/js/Pages/Profile/Partials/DeleteUserForm.jsx": {
-    "file": "assets/DeleteUserForm-qiMOGd_L.js",
+    "file": "assets/DeleteUserForm-Cf5CoqQd.js",
     "name": "DeleteUserForm",
     "src": "resources/js/Pages/Profile/Partials/DeleteUserForm.jsx",
     "isDynamicEntry": true,
@@ -419,146 +427,159 @@
       "_jsx-runtime-BZhWhzCf.js",
       "_dialog-CA6Db7AF.js",
       "_transition-Cn70HN_k.js",
-      "_TextInput-BZIthVVv.js",
-      "_InputLabel-C0NYeMD8.js"
+      "_TextInput-DRFhvZYE.js",
+      "_InputLabel-BqtVmhAk.js"
     ]
   },
   "resources/js/Pages/Profile/Partials/UpdatePasswordForm.jsx": {
-    "file": "assets/UpdatePasswordForm-CfnYl36r.js",
+    "file": "assets/UpdatePasswordForm-VH2w8IBh.js",
     "name": "UpdatePasswordForm",
     "src": "resources/js/Pages/Profile/Partials/UpdatePasswordForm.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "_transition-Cn70HN_k.js",
-      "_TextInput-BZIthVVv.js",
-      "_InputLabel-C0NYeMD8.js",
-      "_PrimaryButton-FAdiOycI.js"
+      "_TextInput-DRFhvZYE.js",
+      "_InputLabel-BqtVmhAk.js",
+      "_PrimaryButton-DJCq8YXI.js"
     ]
   },
   "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.jsx": {
-    "file": "assets/UpdateProfileInformationForm-DCwoPC4Y.js",
+    "file": "assets/UpdateProfileInformationForm-C5RcJJfW.js",
     "name": "UpdateProfileInformationForm",
     "src": "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "_transition-Cn70HN_k.js",
-      "_TextInput-BZIthVVv.js",
-      "_InputLabel-C0NYeMD8.js",
-      "_PrimaryButton-FAdiOycI.js"
+      "_TextInput-DRFhvZYE.js",
+      "_InputLabel-BqtVmhAk.js",
+      "_PrimaryButton-DJCq8YXI.js"
     ]
   },
   "resources/js/Pages/VapeStore/About.jsx": {
-    "file": "assets/About-TWWJ5r8r.js",
+    "file": "assets/About-ShVWholo.js",
     "name": "About",
     "src": "resources/js/Pages/VapeStore/About.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_VapeStoreLayout-DUhhqYU-.js"
+      "_VapeStoreLayout-DaBOYBcj.js"
     ]
   },
   "resources/js/Pages/VapeStore/Cart.jsx": {
-    "file": "assets/Cart-CrO41ipq.js",
+    "file": "assets/Cart-CPQnt9Fd.js",
     "name": "Cart",
     "src": "resources/js/Pages/VapeStore/Cart.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_VapeStoreLayout-DUhhqYU-.js",
+      "_VapeStoreLayout-DaBOYBcj.js",
       "_money-C8XMNWIl.js"
     ]
   },
+  "resources/js/Pages/VapeStore/Categories.jsx": {
+    "file": "assets/Categories-BbRpctpW.js",
+    "name": "Categories",
+    "src": "resources/js/Pages/VapeStore/Categories.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "_jsx-runtime-BZhWhzCf.js",
+      "_VapeStoreLayout-DaBOYBcj.js",
+      "_catalog-nzF8PO8e.js",
+      "_db-DenJC7bO.js"
+    ]
+  },
   "resources/js/Pages/VapeStore/Checkout.jsx": {
-    "file": "assets/Checkout-BUv9o7-M.js",
+    "file": "assets/Checkout-BMcWNF7G.js",
     "name": "Checkout",
     "src": "resources/js/Pages/VapeStore/Checkout.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_VapeStoreLayout-DUhhqYU-.js",
+      "_VapeStoreLayout-DaBOYBcj.js",
       "_money-C8XMNWIl.js"
     ]
   },
   "resources/js/Pages/VapeStore/Contact.jsx": {
-    "file": "assets/Contact-D-gr7dNY.js",
+    "file": "assets/Contact-CXHFlD18.js",
     "name": "Contact",
     "src": "resources/js/Pages/VapeStore/Contact.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_VapeStoreLayout-DUhhqYU-.js"
+      "_VapeStoreLayout-DaBOYBcj.js"
     ]
   },
   "resources/js/Pages/VapeStore/Index.jsx": {
-    "file": "assets/Index-DJVtwMo5.js",
+    "file": "assets/Index-CtpzXSzC.js",
     "name": "Index",
     "src": "resources/js/Pages/VapeStore/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_CompactProductCard-yT_4rc99.js",
-      "_VapeStoreLayout-DUhhqYU-.js",
+      "_CompactProductCard-x9YVjLqX.js",
+      "_VapeStoreLayout-DaBOYBcj.js",
+      "_catalog-nzF8PO8e.js",
       "_money-C8XMNWIl.js",
-      "_db-BtwgzqHm.js"
+      "_db-DenJC7bO.js"
     ]
   },
   "resources/js/Pages/VapeStore/Product.jsx": {
-    "file": "assets/Product-C3rdlX6m.js",
+    "file": "assets/Product-DRNwVC1E.js",
     "name": "Product",
     "src": "resources/js/Pages/VapeStore/Product.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "resources/js/app.jsx",
-      "_ProductCard-luNrmkde.js",
-      "_VapeStoreLayout-DUhhqYU-.js",
+      "_ProductCard-QkbfgQoZ.js",
+      "_VapeStoreLayout-DaBOYBcj.js",
       "_money-C8XMNWIl.js",
-      "_db-BtwgzqHm.js"
+      "_db-DenJC7bO.js"
     ]
   },
   "resources/js/Pages/VapeStore/Profile.jsx": {
-    "file": "assets/Profile-CZ7LHTIT.js",
+    "file": "assets/Profile-DgAhDvjD.js",
     "name": "Profile",
     "src": "resources/js/Pages/VapeStore/Profile.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_VapeStoreLayout-DUhhqYU-.js",
+      "_VapeStoreLayout-DaBOYBcj.js",
       "_money-C8XMNWIl.js"
     ]
   },
   "resources/js/Pages/VapeStore/Shop.jsx": {
-    "file": "assets/Shop-DjWOiJGL.js",
+    "file": "assets/Shop-BOwiTTVV.js",
     "name": "Shop",
     "src": "resources/js/Pages/VapeStore/Shop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
       "_dialog-CA6Db7AF.js",
-      "_CompactProductCard-yT_4rc99.js",
-      "_ProductCard-luNrmkde.js",
-      "_VapeStoreLayout-DUhhqYU-.js",
-      "_money-C8XMNWIl.js",
-      "_db-BtwgzqHm.js"
+      "_CompactProductCard-x9YVjLqX.js",
+      "_ProductCard-QkbfgQoZ.js",
+      "_VapeStoreLayout-DaBOYBcj.js",
+      "_catalog-nzF8PO8e.js",
+      "_db-DenJC7bO.js"
     ]
   },
   "resources/js/Pages/VapeStore/Success.jsx": {
-    "file": "assets/Success-A3i4k04K.js",
+    "file": "assets/Success-C_fQ8FuP.js",
     "name": "Success",
     "src": "resources/js/Pages/VapeStore/Success.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-BZhWhzCf.js",
-      "_VapeStoreLayout-DUhhqYU-.js",
+      "_VapeStoreLayout-DaBOYBcj.js",
       "_money-C8XMNWIl.js"
     ]
   },
   "resources/js/Pages/Welcome.jsx": {
-    "file": "assets/Welcome-zRyMZZDw.js",
+    "file": "assets/Welcome-CDWwkhbl.js",
     "name": "Welcome",
     "src": "resources/js/Pages/Welcome.jsx",
     "isDynamicEntry": true,
@@ -567,7 +588,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-CGOktDR2.js",
+    "file": "assets/app-DYvA3zsW.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -599,6 +620,7 @@
       "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.jsx",
       "resources/js/Pages/VapeStore/About.jsx",
       "resources/js/Pages/VapeStore/Cart.jsx",
+      "resources/js/Pages/VapeStore/Categories.jsx",
       "resources/js/Pages/VapeStore/Checkout.jsx",
       "resources/js/Pages/VapeStore/Contact.jsx",
       "resources/js/Pages/VapeStore/Index.jsx",
@@ -609,7 +631,7 @@
       "resources/js/Pages/Welcome.jsx"
     ],
     "css": [
-      "assets/app-BCXmuVuC.css"
+      "assets/app-BVN-zo7p.css"
     ]
   }
 }

@@ -49,6 +49,14 @@ Admin page (Barang / Kategori / Merek / User)
   - A transfer is two entries sharing a `TRF-...` reference_number. Totals across all accounts leave transfers out.
 - **Prices**: the selling price is changed only in Barang (`ProductFormDialog`). Restock takes an optional purchase price per line (`unit_cost`, prefilled from `products.cost_price` = last purchase price). Both kinds of change go to `product_price_histories` (shown in the Barang edit dialog). No average cost / HPP yet: only "naik/turun" tracking.
 - **Product images**: picked as a file in `ProductFormDialog`, shrunk to 800px WebP and stored as a data URL in `products.image` (seed rows keep `/img/...` paths). The SQL column is `VARCHAR(255)`: with the backend, upload the file to storage and keep only the path. If localStorage is full, `db.js` fires `SAVE_FAILED` and AdminLayout shows an error toast.
+- **Shop categories & filters** (`/shop/{group?}/{sub?}`, `Pages/VapeStore/Shop.jsx`, `/categories`). All logic is in `lib/catalog.js` (pure functions, checked in the browser for now; `shortcut:` it filters in the browser, move it to SQL with the backend).
+  - Categories are two levels: `categories.parent_id` null = group (Devices, Atomizers, Liquids, Accessories), otherwise a sub-category. `sort_order` orders chips, `icon` is the key for the `/categories` grid, `legacy_slugs` makes old URLs redirect (`/shop/aio-system` → `/shop/devices/pod-system`). Products normally sit in a sub-category; a group page shows its own products plus its children's.
+  - Filters are data-driven: `attributes` (`type` range with `buckets`, enum with `options`, bool), `category_attributes` (which filters a category shows; a sub-category also gets its group's), and `products.attributes` (`{ battery_mah: 1000, pod_type: 'refillable' }`, = SQL `product_attribute_values`). Range buckets are inclusive with an explicit label and no gaps.
+  - Price, brand (only brands that have products in the category), rating 4+, promo and in stock are global and not in `attributes`.
+  - Facets: OR inside a group, AND across groups; a group's counts ignore its own selection. Options that would give 0 are disabled. The sheet is a list when there are ≤5 groups, two panels above that. The desktop sidebar (`DesktopFilters`) uses the same definitions.
+  - All state is in the URL (`?brand=smok&battery_mah=800-1200&sort=terlaris&promo=1`). Changing sub-category keeps only the params the new category understands.
+  - Add a category: Admin → Kategori (pick "Induk" for a sub-category), or seed + SQL. Add a filter: one `attributes` row + `category_attributes` rows, then fill values in Barang ("Atribut filter" in `ProductFormDialog`). No code change. Keep `mock/seed.js` and the SQL INSERTs in sync.
+  - "Terlaris" ranks by units in mock `orders`. Liquids and Accessories have no products yet, so their chips stay hidden on `/shop`.
 - Not mocked yet (still hardcoded in the page): WebSettings. On the dashboard, "Stok Menipis" (`stock < 10`), "Menunggu Diproses" and the "Pesanan Belum Diproses" list (`status: 'pending'`, oldest first) read the mock, the same orders as Pesanan List and POS.
   - Their "−1 dari kemarin" badges compare with a per-browser daily snapshot in localStorage `lunar_kpi_daily` (no stock or status history exists yet).
 - **Exception: dashboard sales use real MySQL, not the mock.** The "Ringkasan Penjualan" chart and the "Pendapatan" and "Order Hari Ini" cards call `GET /api/admin/sales/summary` (`Admin/SalesSummaryController`, logic in `app/Sales/SalesSummary.php`), which runs a `GROUP BY` on the MySQL `orders` table. So orders made in the mock POS do **not** show up there.
@@ -64,8 +72,8 @@ Admin page (Barang / Kategori / Merek / User)
 
 ## Database (MySQL, Laragon)
 
-- DB `vapor_dev`, credentials in `.env`. The mysql client is at `C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysql.exe`.
-- The schema lives in `database/vaporix_schema.sql` (30 tables + seed). Only `users`, `cache` and `jobs` have Laravel migrations. **Never run `migrate:fresh`**: it drops the 27 tables that exist only in the SQL file.
+- DB `vapor_dev`, credentials in `.env`. **Check `.env` before any artisan command that touches the DB**: it may point to the production host. Override with `DB_HOST=127.0.0.1 DB_USERNAME=root DB_PASSWORD=... DB_DATABASE=vapor_dev php artisan ...` for local work. The mysql client is at `C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysql.exe`.
+- The schema lives in `database/vaporix_schema.sql` (33 tables + seed). Only `users`, `cache` and `jobs` have Laravel migrations. **Never run `migrate:fresh`**: it drops the 30 tables that exist only in the SQL file.
 - The SQL file's user rows have placeholder password hashes. Run `php artisan db:seed` after importing.
 
 ## Money: Rupiah only
@@ -102,7 +110,7 @@ Tokens are in `tailwind.config.js`. Use the token names, not hex values.
 - `BrandMark.jsx` and `ApplicationLogo.jsx` are deprecated wrappers around `BrandLogo`; nothing uses them now.
 - Type: Inter at weights 400/500 (600 at most), JetBrains Mono (`font-mono`) for specs, SKUs and codes. Sentence case. No uppercase tracked labels.
 - Signature details: mono spec readout (`1000mAh · 2ml · 0.8Ω`), cyan corner brackets on the hero spec panel, ルナーベイプ in small muted text.
-- Copy: storefront in English, admin in Indonesian. No exclamation marks, no hype, no claims we can't back up. Confirmed claims: same-day dispatch before 2 PM, 100% authentic, 50K+ vapers, 4.9 rating. "24/7 support" is **not** true.
+- Copy: storefront and admin UI text in Indonesian; category, product and brand names stay English (Pod System, Box Mod). Older storefront pages still have English copy. No exclamation marks, no hype, no claims we can't back up. Confirmed claims: same-day dispatch before 2 PM, 100% authentic, 50K+ vapers, 4.9 rating. "24/7 support" is **not** true.
 - The admin pages have not had the design pass yet (they still use `font-bold`, uppercase headers and `rounded-3xl`). Match their existing style when editing them, or do a proper pass.
 
 ## Code conventions

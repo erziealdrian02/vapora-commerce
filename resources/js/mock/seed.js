@@ -15,17 +15,34 @@ const brands = [
     { id: 6, name: 'Dinner Lady', slug: 'dinner-lady', origin: 'UK' },
 ].map((r) => ({ ...r, ...stamp }));
 
+// Two levels: groups (parent_id null) and their sub-categories. Products sit in sub-categories.
+// legacy_slugs: old slugs that still resolve (and redirect) to this category.
+// icon: key for the storefront Categories page (see ICONS in Pages/VapeStore/Categories.jsx).
+// ids 1-7 are kept from the old flat list so existing products keep their category.
 const categories = [
-    { id: 1, name: 'Box Mod', slug: 'box-mod' },
-    { id: 2, name: 'Pod System', slug: 'pod-system' },
-    { id: 3, name: 'Disposable', slug: 'disposable' },
-    { id: 4, name: 'E-Liquid Freebase', slug: 'e-liquid-freebase' },
-    { id: 5, name: 'E-Liquid Salt Nic', slug: 'e-liquid-salt-nic' },
-    { id: 6, name: 'Accessories', slug: 'accessories' },
-    { id: 7, name: 'RDA', slug: 'rda' },
-    { id: 8, name: 'Sub-Ohm Kit', slug: 'sub-ohm-kit' },
-    { id: 9, name: 'AIO System', slug: 'aio-system' },
-].map((r) => ({ ...r, ...stamp }));
+    { id: 10, name: 'Devices', slug: 'devices', parent_id: null, sort_order: 1, icon: 'device' },
+    { id: 11, name: 'Atomizers', slug: 'atomizers', parent_id: null, sort_order: 2, icon: 'atomizer' },
+    { id: 12, name: 'Liquids', slug: 'liquids', parent_id: null, sort_order: 3, icon: 'liquid' },
+    { id: 6, name: 'Accessories', slug: 'accessories', parent_id: null, sort_order: 4, icon: 'accessory' },
+
+    { id: 2, name: 'Pod System', slug: 'pod-system', parent_id: 10, sort_order: 1, icon: 'pod', legacy_slugs: ['aio-system'] },
+    { id: 1, name: 'Box Mod', slug: 'box-mod', parent_id: 10, sort_order: 2, icon: 'mod' },
+    { id: 13, name: 'Starter Kit', slug: 'starter-kit', parent_id: 10, sort_order: 3, icon: 'kit', legacy_slugs: ['sub-ohm-kit'] },
+    { id: 3, name: 'Disposable', slug: 'disposable', parent_id: 10, sort_order: 4, icon: 'disposable' },
+
+    { id: 7, name: 'RDA', slug: 'rda', parent_id: 11, sort_order: 1, icon: 'rda' },
+    { id: 14, name: 'RTA', slug: 'rta', parent_id: 11, sort_order: 2, icon: 'rda' },
+    { id: 15, name: 'Sub-Ohm Tank', slug: 'sub-ohm-tank', parent_id: 11, sort_order: 3, icon: 'tank' },
+
+    { id: 4, name: 'Freebase', slug: 'freebase', parent_id: 12, sort_order: 1, icon: 'liquid', legacy_slugs: ['e-liquid-freebase'] },
+    { id: 5, name: 'Salt Nic', slug: 'salt-nic', parent_id: 12, sort_order: 2, icon: 'liquid', legacy_slugs: ['e-liquid-salt-nic'] },
+
+    { id: 16, name: 'Coil', slug: 'coil', parent_id: 6, sort_order: 1, icon: 'coil' },
+    { id: 17, name: 'Cartridge/Pod', slug: 'cartridge-pod', parent_id: 6, sort_order: 2, icon: 'pod' },
+    { id: 18, name: 'Battery', slug: 'battery', parent_id: 6, sort_order: 3, icon: 'battery' },
+    { id: 19, name: 'Charger', slug: 'charger', parent_id: 6, sort_order: 4, icon: 'charger' },
+    { id: 20, name: 'Cotton & Wire', slug: 'cotton-wire', parent_id: 6, sort_order: 5, icon: 'coil' },
+].map((r) => ({ description: null, legacy_slugs: [], ...r, ...stamp }));
 
 // `specs` inlines the product_specs table (spec_value ordered by sort_order)
 const products = [
@@ -44,13 +61,13 @@ const products = [
     { id: 5, sku: 'PRD-005', name: 'Eclipse Mini Pod', slug: 'eclipse-mini-pod', category_id: 2, brand_id: 2, price: 189000, original_price: null, stock: 60, badge: null, rating: 4.3, total_reviews: 98, image: '/img/product-pod.png', status: 'active',
         description: 'Ultra-portable and featherlight. 400mAh battery, auto-draw activation, and magnetic pod connection. The perfect companion for vapers on the go.',
         specs: ['400mAh Battery', '1.5ml Pod', 'Auto-Draw', 'Magnetic Pod', 'LED Indicator'] },
-    { id: 6, sku: 'PRD-006', name: 'Storm Breaker Kit', slug: 'storm-breaker-kit', category_id: 8, brand_id: 4, price: 429000, original_price: 549000, stock: 25, badge: 'Sale', rating: 4.6, total_reviews: 267, image: '/img/product-boxmod.png', status: 'active',
+    { id: 6, sku: 'PRD-006', name: 'Storm Breaker Kit', slug: 'storm-breaker-kit', category_id: 13, brand_id: 4, price: 429000, original_price: 549000, stock: 25, badge: 'Sale', rating: 4.6, total_reviews: 267, image: '/img/product-boxmod.png', status: 'active',
         description: 'Powerful 80W mod with top-fill sub-ohm tank. Supports regular and mesh coils. 3000mAh internal battery, 5-click safety lock, and OLED display.',
         specs: ['80W Output', '3000mAh Battery', '5ml Tank', 'Top-Fill Design', 'OLED Display'] },
     { id: 7, sku: 'PRD-007', name: 'Phantom Cloud X', slug: 'phantom-cloud-x', category_id: 1, brand_id: 1, price: 499000, original_price: null, stock: 35, badge: null, rating: 4.4, total_reviews: 143, image: '/img/product-boxmod.png', status: 'active',
         description: 'Single 21700 battery mod with 100W output, ergonomic grip, and advanced safety protections. Includes 4ml mesh coil tank.',
         specs: ['100W Output', 'Single 21700', '4ml Tank', 'Mesh Coil', 'Ergonomic Design'] },
-    { id: 8, sku: 'PRD-008', name: 'Infinity Loop AIO', slug: 'infinity-loop-aio', category_id: 9, brand_id: 2, price: 349000, original_price: 449000, stock: 40, badge: 'Popular', rating: 4.6, total_reviews: 321, image: '/img/product-disposable.png', status: 'active',
+    { id: 8, sku: 'PRD-008', name: 'Infinity Loop AIO', slug: 'infinity-loop-aio', category_id: 2, brand_id: 2, price: 349000, original_price: 449000, stock: 40, badge: 'Popular', rating: 4.6, total_reviews: 321, image: '/img/product-disposable.png', status: 'active',
         description: 'All-In-One system with replaceable coils, 1500mAh battery, and 3.5ml capacity. Compatible with freebase and nicotine salt e-liquids.',
         specs: ['1500mAh Battery', '3.5ml Capacity', 'Replaceable Coils', 'Type-C Fast Charge', 'Dual Liquid Compatible'] },
 ].map((r) => ({ ...r, ...stamp }));
@@ -122,4 +139,50 @@ const ledger_entries = backfillOrderEntries(orders, accounts);
 // Every change to a product's selling price (edit in Barang) or purchase price (restock)
 const product_price_histories = [];
 
-export default { brands, categories, products, users, orders, stock_receipts, accounts, ledger_entries, product_price_histories };
+// Filterable product attributes (mirrors the SQL tables attributes / category_attributes / product_attribute_values).
+// type: 'range' (number, filtered by buckets), 'enum' (one of options), 'bool' (true/false).
+// buckets: inclusive ranges shown as filter chips (keep them contiguous); a missing min/max means open-ended.
+const attributes = [
+    { id: 1, key: 'battery_mah', label: 'Kapasitas baterai', type: 'range', unit: 'mAh', sort_order: 1, buckets: [{ max: 799, label: '< 800 mAh' }, { min: 800, max: 1200, label: '800–1.200 mAh' }, { min: 1201, label: '> 1.200 mAh' }] },
+    { id: 2, key: 'pod_ml', label: 'Kapasitas pod', type: 'range', unit: 'ml', sort_order: 2, buckets: [{ max: 1.9, label: '< 2 ml' }, { min: 2, max: 3, label: '2–3 ml' }, { min: 3.1, label: '> 3 ml' }] },
+    { id: 3, key: 'pod_type', label: 'Jenis pod', type: 'enum', sort_order: 3, options: [{ value: 'refillable', label: 'Refillable' }, { value: 'prefilled', label: 'Non-refillable' }] },
+    { id: 4, key: 'max_watt', label: 'Daya maksimal', type: 'range', unit: 'W', sort_order: 1, buckets: [{ max: 100, label: '≤ 100 W' }, { min: 101, max: 200, label: '101–200 W' }, { min: 201, label: '> 200 W' }] },
+    { id: 5, key: 'battery_type', label: 'Tipe baterai', type: 'enum', sort_order: 2, options: [{ value: 'internal', label: 'Internal' }, { value: '18650', label: '18650' }, { value: '21700', label: '21700' }] },
+    { id: 6, key: 'battery_count', label: 'Jumlah baterai', type: 'enum', sort_order: 3, options: [{ value: 'single', label: 'Single' }, { value: 'dual', label: 'Dual' }] },
+    { id: 7, key: 'puffs', label: 'Jumlah puff', type: 'range', unit: 'puff', sort_order: 1, buckets: [{ max: 2999, label: '< 3.000' }, { min: 3000, max: 6000, label: '3.000–6.000' }, { min: 6001, label: '> 6.000' }] },
+    { id: 8, key: 'flavor', label: 'Rasa', type: 'enum', sort_order: 2, options: [{ value: 'fruit', label: 'Buah' }, { value: 'mint', label: 'Mint' }, { value: 'dessert', label: 'Dessert' }, { value: 'tobacco', label: 'Tembakau' }] },
+    { id: 9, key: 'nicotine_mg', label: 'Kadar nikotin', type: 'enum', unit: 'mg', sort_order: 3, options: ['3', '6', '12', '20', '25', '35', '50'].map((v) => ({ value: v, label: `${v} mg` })) },
+    { id: 10, key: 'diameter_mm', label: 'Diameter', type: 'enum', sort_order: 1, options: [{ value: '22', label: '22 mm' }, { value: '24', label: '24 mm' }, { value: '25+', label: '25 mm+' }] },
+    { id: 11, key: 'coil_deck', label: 'Deck coil', type: 'enum', sort_order: 2, options: [{ value: 'single', label: 'Single coil' }, { value: 'dual', label: 'Dual coil' }] },
+    { id: 12, key: 'squonk', label: 'Squonk BF pin', type: 'bool', sort_order: 3 },
+    { id: 13, key: 'nicotine_type', label: 'Jenis nikotin', type: 'enum', sort_order: 1, options: [{ value: 'freebase', label: 'Freebase' }, { value: 'salt', label: 'Salt nic' }] },
+    { id: 14, key: 'volume_ml', label: 'Volume', type: 'enum', unit: 'ml', sort_order: 4, options: ['30', '60', '100'].map((v) => ({ value: v, label: `${v} ml` })) },
+    { id: 15, key: 'flavor_profile', label: 'Profil rasa', type: 'enum', sort_order: 5, options: [{ value: 'fruit', label: 'Buah' }, { value: 'dessert', label: 'Dessert' }, { value: 'menthol', label: 'Menthol' }, { value: 'tobacco', label: 'Tembakau' }] },
+].map((r) => ({ unit: null, options: null, buckets: null, ...r, ...stamp }));
+
+// Which filters a category shows. A category also gets its ancestors' attributes (Liquids -> Freebase, Salt Nic).
+const category_attributes = [
+    [2, [1, 2, 3]],          // Pod System
+    [1, [4, 5, 6]],          // Box Mod
+    [13, [4, 5, 6]],         // Starter Kit
+    [3, [7, 8, 9]],          // Disposable
+    [7, [10, 11, 12]],       // RDA
+    [14, [10, 11]],          // RTA
+    [15, [10]],              // Sub-Ohm Tank
+    [12, [13, 9, 14, 15]],   // Liquids (all liquid sub-categories)
+].flatMap(([category_id, ids]) => ids.map((attribute_id, i) => ({ category_id, attribute_id, sort_order: i + 1 })));
+
+// Attribute values per product (`attributes` inlines product_attribute_values: { key: value })
+const productAttributes = {
+    'PRD-001': { battery_mah: 1000, pod_ml: 2, pod_type: 'refillable' },
+    'PRD-002': { max_watt: 220, battery_type: '18650', battery_count: 'dual' },
+    'PRD-003': { puffs: 5000, flavor: 'fruit', nicotine_mg: '50' },
+    'PRD-004': { diameter_mm: '24', coil_deck: 'dual', squonk: true },
+    'PRD-005': { battery_mah: 400, pod_ml: 1.5, pod_type: 'refillable' },
+    'PRD-006': { max_watt: 80, battery_type: 'internal', battery_count: 'single' },
+    'PRD-007': { max_watt: 100, battery_type: '21700', battery_count: 'single' },
+    'PRD-008': { battery_mah: 1500, pod_ml: 3.5, pod_type: 'refillable' },
+};
+products.forEach((p) => { p.attributes = productAttributes[p.sku] ?? {}; });
+
+export default { brands, categories, products, users, orders, stock_receipts, accounts, ledger_entries, product_price_histories, attributes, category_attributes };

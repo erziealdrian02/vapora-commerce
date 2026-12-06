@@ -20,7 +20,7 @@ function load() {
     return { ...structuredClone(seed), _v: VERSION };
 }
 
-const VERSION = 4;
+const VERSION = 5;
 const USD_TO_IDR = 16000; // only for converting rows saved before v3
 
 // Bring data saved by an older build up to date without touching what the user changed.
@@ -73,7 +73,56 @@ function migrate(s) {
     // v4: buku besar. accounts and product_price_histories arrive from the seed through load();
     // every order this browser already has as paid (POS sales included) gets its "in" entry, so balances add up.
     if (v < 4) s = { ...s, ledger_entries: backfillOrderEntries(s.orders, s.accounts) };
+    // v5: two-level categories + filterable product attributes
+    if (v < 5) s = migrateCategoryTree(s);
     return { ...s, _v: VERSION };
+}
+
+/**
+ * Bring this browser's categories onto the seed's tree without losing user changes:
+ * a seed category matches by slug, else it takes over a row with one of its legacy slugs
+ * (Sub-Ohm Kit becomes Starter Kit); other legacy rows merge into it (AIO System -> Pod System).
+ * Categories the user made themselves stay, as groups. Attribute tables come from the seed.
+ */
+function migrateCategoryTree(s) {
+    let cats = s.categories.map((c) => ({ parent_id: null, sort_order: 0, icon: null, description: null, legacy_slugs: [], ...c }));
+    let products = s.products;
+    const idOf = {}; // seed id -> id in this browser
+    const freeId = (preferred) => (cats.some((c) => c.id === preferred) ? Math.max(0, ...cats.map((c) => c.id)) + 1 : preferred);
+
+    seed.categories.forEach((sc) => {
+        const legacy = cats.filter((c) => sc.legacy_slugs.includes(c.slug));
+        let target = cats.find((c) => c.slug === sc.slug) ?? legacy.shift();
+        if (!target) {
+            target = { ...structuredClone(sc), id: freeId(sc.id) };
+            cats.push(target);
+        } else {
+            Object.assign(target, {
+                name: target.slug === sc.slug ? target.name : sc.name, // keep a name the user edited
+                slug: sc.slug,
+                icon: sc.icon,
+                sort_order: sc.sort_order,
+                legacy_slugs: [...new Set([...(target.legacy_slugs ?? []), ...sc.legacy_slugs])],
+            });
+        }
+        legacy.forEach((old) => {
+            products = products.map((p) => (p.category_id === old.id ? { ...p, category_id: target.id } : p));
+            cats = cats.filter((c) => c.id !== old.id);
+        });
+        idOf[sc.id] = target.id;
+    });
+    seed.categories.forEach((sc) => {
+        cats.find((c) => c.id === idOf[sc.id]).parent_id = sc.parent_id == null ? null : idOf[sc.parent_id];
+    });
+
+    const seedAttrs = Object.fromEntries(seed.products.map((p) => [p.sku, p.attributes]));
+    return {
+        ...s,
+        categories: cats,
+        products: products.map((p) => ({ ...p, attributes: p.attributes ?? structuredClone(seedAttrs[p.sku] ?? {}) })),
+        attributes: structuredClone(seed.attributes),
+        category_attributes: seed.category_attributes.map((r) => ({ ...r, category_id: idOf[r.category_id] })),
+    };
 }
 
 let state = load();
@@ -127,6 +176,11 @@ export const db = {
         // Mirror the schema's ON DELETE SET NULL on products.category_id / products.brand_id
         const fk = { categories: 'category_id', brands: 'brand_id' }[table];
         if (fk) next.products = next.products.map((p) => (p[fk] === id ? { ...p, [fk]: null } : p));
+        // Deleting a group keeps its sub-categories (they become groups) and drops its filter mapping
+        if (table === 'categories') {
+            next.categories = next.categories.map((c) => (c.parent_id === id ? { ...c, parent_id: null } : c));
+            next.category_attributes = next.category_attributes.filter((r) => r.category_id !== id);
+        }
         commit(next);
     },
 
@@ -157,7 +211,11 @@ export function useStoreProducts() {
             sku: p.sku,
             name: p.name,
             category: categories.find((c) => c.id === p.category_id)?.name ?? 'Uncategorized',
+            categoryId: p.category_id ?? null,
             brand: brands.find((b) => b.id === p.brand_id)?.name ?? null,
+            brandSlug: brands.find((b) => b.id === p.brand_id)?.slug ?? null,
+            attributes: p.attributes ?? {},
+            createdAt: p.created_at ?? null,
             price: Number(p.price),
             originalPrice: p.original_price ? Number(p.original_price) : null,
             stock: p.stock,

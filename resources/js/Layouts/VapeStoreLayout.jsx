@@ -47,7 +47,7 @@ function MobileSearch() {
             }}
             className="md:hidden pb-3"
         >
-            <label htmlFor="store-search" className="sr-only">Search products</label>
+            <label htmlFor="store-search" className="sr-only">Cari produk</label>
             <div className="relative">
                 <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" />
@@ -58,7 +58,7 @@ function MobileSearch() {
                     enterKeyHint="search"
                     value={q}
                     onChange={(e) => setQ(e.target.value)}
-                    placeholder="Search pods, mods, disposables"
+                    placeholder="Cari pod, mod, disposable…"
                     className="w-full h-10 rounded-full bg-surface border border-border pl-9 pr-4 text-sm text-text-primary placeholder-text-muted focus:outline-none focus:ring-0 focus:border-text-muted"
                 />
             </div>
@@ -91,12 +91,12 @@ export default function VapeStoreLayout({ children }) {
     const linkClass = (href) =>
         `text-sm transition-colors ${isActive(href) ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary'}`;
 
-    // Browsing the catalogue (shop and product pages) lights up Categories; Home is only the home page
+    // Browsing the catalogue (categories, shop and product pages) lights up Kategori; Beranda is only the home page
     const tabs = [
-        { href: '/', label: 'Home', icon: icons.home, active: url === '/' },
-        { href: '/shop', label: 'Categories', icon: icons.grid, active: url.startsWith('/shop') || url.startsWith('/product') },
-        { href: '/cart', label: 'Cart', icon: icons.cart, badge: cartCount, active: url.startsWith('/cart') || url.startsWith('/checkout') },
-        { href: '/user/profile', label: 'Account', icon: icons.user, active: url.startsWith('/user') },
+        { href: '/', label: 'Beranda', icon: icons.home, active: url === '/' },
+        { href: '/categories', label: 'Kategori', icon: icons.grid, active: ['/categories', '/shop', '/product'].some((p) => url.startsWith(p)) },
+        { href: '/cart', label: 'Keranjang', icon: icons.cart, badge: cartCount, active: url.startsWith('/cart') || url.startsWith('/checkout') },
+        { href: '/user/profile', label: 'Akun', icon: icons.user, active: url.startsWith('/user') },
     ];
 
     return (
@@ -162,10 +162,10 @@ export default function VapeStoreLayout({ children }) {
                         <FooterList
                             title="Categories"
                             items={[
-                                ['/shop?category=Pod%20System', 'Pod systems'],
-                                ['/shop?category=Box%20Mod', 'Box mods'],
-                                ['/shop?category=Disposable', 'Disposables'],
-                                ['/shop?category=Accessories', 'Accessories'],
+                                ['/shop/devices/pod-system', 'Pod systems'],
+                                ['/shop/devices/box-mod', 'Box mods'],
+                                ['/shop/devices/disposable', 'Disposables'],
+                                ['/shop/accessories', 'Accessories'],
                             ]}
                         />
                         <div className="col-span-2 sm:col-span-1">
@@ -184,7 +184,7 @@ export default function VapeStoreLayout({ children }) {
             </footer>
 
             {/* Phone and tablet tab bar */}
-            <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-dark/95 backdrop-blur-md border-t border-border pb-[env(safe-area-inset-bottom)]">
+            <nav aria-label="Navigasi utama" className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-dark/95 backdrop-blur-md border-t border-border pb-[env(safe-area-inset-bottom)]">
                 <ul className="grid grid-cols-4 h-14">
                     {tabs.map((t) => {
                         const on = t.active;
@@ -193,7 +193,7 @@ export default function VapeStoreLayout({ children }) {
                                 <Link
                                     href={t.href}
                                     aria-current={on ? 'page' : undefined}
-                                    aria-label={t.badge ? `${t.label}, ${t.badge} items` : undefined}
+                                    aria-label={t.badge ? `${t.label}, ${t.badge} barang` : undefined}
                                     className={`h-full flex flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${on ? 'text-primary' : 'text-text-secondary hover:text-text-primary'}`}
                                 >
                                     <span className="relative">

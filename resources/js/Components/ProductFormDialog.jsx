@@ -5,6 +5,7 @@ import AdminDialog, { DialogActions, inputClass, labelClass, slugify } from '@/C
 import CostChange from '@/Components/CostChange';
 import { logPriceChange } from '@/lib/ledger';
 import { rupiah } from '@/lib/money';
+import { attributesFor, categoryTree } from '@/lib/catalog';
 
 const PRICE_FIELDS = { price: 'Harga jual', original_price: 'Harga coret', cost_price: 'Harga beli' };
 
@@ -143,9 +144,11 @@ const empty = {
     name: '', sku: '', category_id: '', brand_id: '', price: '', original_price: '', stock: '0', qtyIn: '', costIn: '',
     status: 'active', badge: '', image: DEFAULT_IMAGE, description: '', specs: '', rating: 0, total_reviews: 0,
 };
+// Attribute inputs are strings in the form; bool becomes 'yes' / 'no'
+const attrsToForm = (a = {}) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v === true ? 'yes' : v === false ? 'no' : String(v)]));
 const toForm = (p) => (p?.id
-    ? { ...empty, ...p, price: String(p.price), original_price: p.original_price ?? '', stock: String(p.stock), category_id: p.category_id ?? '', brand_id: p.brand_id ?? '', badge: p.badge ?? '', sku: p.sku ?? '', specs: (p.specs ?? []).join('\n') }
-    : { ...empty });
+    ? { ...empty, ...p, attrs: attrsToForm(p.attributes), price: String(p.price), original_price: p.original_price ?? '', stock: String(p.stock), category_id: p.category_id ?? '', brand_id: p.brand_id ?? '', badge: p.badge ?? '', sku: p.sku ?? '', specs: (p.specs ?? []).join('\n') }
+    : { ...empty, attrs: {} });
 
 /**
  * Add / edit product dialog, shared by Barang and Restock.
@@ -158,7 +161,12 @@ export default function ProductFormDialog({ product, onClose, onSaved, restock =
     const products = useTable('products');
     const categories = useTable('categories');
     const brands = useTable('brands');
+    const attributes = useTable('attributes');
+    const categoryAttributes = useTable('category_attributes');
     const [form, setForm] = useState(() => (product ? toForm(product) : null));
+    // Filterable attributes of the chosen category (and its group), e.g. battery mAh for Pod System
+    const attrDefs = form?.category_id ? attributesFor(Number(form.category_id), { categories, attributes, categoryAttributes }) : [];
+    const setAttr = (key) => (e) => setForm({ ...form, attrs: { ...form.attrs, [key]: e.target.value } });
     const [error, setError] = useState('');
     // Optional fields start folded, unless this product already uses them
     const [extrasOpen] = useState(() => !!(product?.badge || product?.description || product?.specs?.length || (restock && product?.original_price)));
@@ -185,6 +193,18 @@ export default function ProductFormDialog({ product, onClose, onSaved, restock =
         if (sku && products.some((p) => p.sku === sku && p.id !== form.id)) return setError(`SKU ${sku} sudah dipakai`);
         const name = form.name.trim();
         if (!form.id && products.some((p) => p.name.toLowerCase() === name.toLowerCase())) return setError(`Barang "${name}" sudah ada`);
+        // Only the attributes of the current category are kept; empty ones are left out
+        const attrs = {};
+        for (const a of attrDefs) {
+            const v = (form.attrs?.[a.key] ?? '').trim();
+            if (v === '') continue;
+            if (a.type === 'range') {
+                if (!(Number(v) >= 0)) return setError(`${a.label} harus angka 0 atau lebih`);
+                attrs[a.key] = Number(v);
+            } else {
+                attrs[a.key] = a.type === 'bool' ? v === 'yes' : v;
+            }
+        }
 
         const row = {
             name, sku: sku || null, slug: slugify(name),
@@ -194,6 +214,7 @@ export default function ProductFormDialog({ product, onClose, onSaved, restock =
             badge: form.badge.trim() || null, image: form.image, description: form.description,
             specs: form.specs.split('\n').map((s) => s.trim()).filter(Boolean),
             rating: form.rating ?? 0, total_reviews: form.total_reviews ?? 0,
+            attributes: attrs,
         };
         if (form.id) {
             // Selling price is set only here, so every change is logged for the price history
@@ -217,7 +238,12 @@ export default function ProductFormDialog({ product, onClose, onSaved, restock =
                         <label className={labelClass} htmlFor="p-cat">Kategori</label>
                         <select id="p-cat" className={inputClass} value={form.category_id} onChange={set('category_id')}>
                             <option value="">Tanpa kategori</option>
-                            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                            {/* Grouped: products normally go in a sub-category */}
+                            {categoryTree(categories, []).map((g) => (g.children.length ? (
+                                <optgroup key={g.id} label={g.name}>
+                                    {g.children.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                </optgroup>
+                            ) : <option key={g.id} value={g.id}>{g.name}</option>))}
                         </select>
                     </div>
                     <div>
@@ -248,6 +274,26 @@ export default function ProductFormDialog({ product, onClose, onSaved, restock =
                             <div><label className={labelClass} htmlFor="p-orig">Harga coret (Rp)</label><input id="p-orig" type="number" step="1000" min="0" className={inputClass} value={form.original_price} onChange={set('original_price')} placeholder="Jika diskon" /></div>
                             <div><label className={labelClass} htmlFor="p-stock">Stok</label><input id="p-stock" type="number" step="1" min="0" className={inputClass} value={form.stock} onChange={set('stock')} required /></div>
                         </>
+                    )}
+                    {attrDefs.length > 0 && (
+                        <fieldset className="col-span-full rounded-xl border border-border p-3">
+                            <legend className="px-1 text-sm font-medium text-text-primary">Atribut filter <span className="text-text-muted font-normal">· dipakai di filter toko</span></legend>
+                            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-3">
+                                {attrDefs.map((a) => (
+                                    <div key={a.key}>
+                                        <label className={labelClass} htmlFor={`p-attr-${a.key}`}>{a.label}{a.unit ? ` (${a.unit})` : ''}</label>
+                                        {a.type === 'range' ? (
+                                            <input id={`p-attr-${a.key}`} type="number" step="any" min="0" inputMode="decimal" className={inputClass} value={form.attrs?.[a.key] ?? ''} onChange={setAttr(a.key)} placeholder="-" />
+                                        ) : (
+                                            <select id={`p-attr-${a.key}`} className={inputClass} value={form.attrs?.[a.key] ?? ''} onChange={setAttr(a.key)}>
+                                                <option value="">-</option>
+                                                {(a.type === 'bool' ? [{ value: 'yes', label: 'Ya' }, { value: 'no', label: 'Tidak' }] : a.options).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                                            </select>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        </fieldset>
                     )}
                     <ImagePicker className="col-span-full" value={form.image} onChange={(image) => setForm((f) => ({ ...f, image }))} />
                     {form.id && <PriceHistory product={product} />}

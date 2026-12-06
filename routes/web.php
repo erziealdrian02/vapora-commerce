@@ -10,9 +10,15 @@ Route::get('/', function () {
     return Inertia::render('VapeStore/Index');
 })->name('home');
 
-Route::get('/shop', function () {
-    return Inertia::render('VapeStore/Shop');
-})->name('shop');
+// /shop, /shop/{group}, /shop/{group}/{sub}. Filters and sort ride in the query string.
+// The page resolves the slugs (and redirects old ones) against the category data.
+Route::get('/shop/{group?}/{sub?}', function (?string $group = null, ?string $sub = null) {
+    return Inertia::render('VapeStore/Shop', ['group' => $group, 'sub' => $sub]);
+})->where(['group' => '[a-z0-9-]+', 'sub' => '[a-z0-9-]+'])->name('shop');
+
+Route::get('/categories', function () {
+    return Inertia::render('VapeStore/Categories');
+})->name('categories');
 
 Route::get('/product/{id}', function ($id) {
     return Inertia::render('VapeStore/Product', ['productId' => $id]);

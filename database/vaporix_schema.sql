@@ -65,10 +65,16 @@ CREATE TABLE `categories` (
     `slug` VARCHAR(255) NOT NULL,
     `description` TEXT NULL DEFAULT NULL,
     `image` VARCHAR(255) NULL DEFAULT NULL,
+    `parent_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'NULL = grup utama (Devices, Atomizers, ...). Dua tingkat saja.',
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `icon` VARCHAR(50) NULL DEFAULT NULL COMMENT 'Kunci ikon di halaman Kategori toko',
+    `legacy_slugs` JSON NULL DEFAULT NULL COMMENT 'Slug lama yang diarahkan ke kategori ini, misal ["aio-system"]',
     `created_at` TIMESTAMP NULL DEFAULT NULL,
     `updated_at` TIMESTAMP NULL DEFAULT NULL,
     PRIMARY KEY (`id`),
-    UNIQUE KEY `categories_slug_unique` (`slug`)
+    UNIQUE KEY `categories_slug_unique` (`slug`),
+    KEY `categories_parent_sort_index` (`parent_id`, `sort_order`),
+    CONSTRAINT `categories_parent_id_foreign` FOREIGN KEY (`parent_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
@@ -105,6 +111,7 @@ CREATE TABLE `products` (
     KEY `products_category_id_foreign` (`category_id`),
     KEY `products_brand_id_foreign` (`brand_id`),
     KEY `products_status_index` (`status`),
+    KEY `products_status_category_price_index` (`status`, `category_id`, `price`),
     CONSTRAINT `products_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL,
     CONSTRAINT `products_brand_id_foreign` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -141,6 +148,55 @@ CREATE TABLE `product_specs` (
     PRIMARY KEY (`id`),
     KEY `product_specs_product_id_foreign` (`product_id`),
     CONSTRAINT `product_specs_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================
+-- 6b. FILTER ATRIBUT PRODUK (data-driven, per kategori)
+-- ============================================================
+-- attributes: definisi filter. type range = angka dengan bucket chip, enum = pilihan, bool = ya/tidak.
+-- category_attributes: filter yang tampil di kategori (sub-kategori juga mewarisi milik grupnya).
+-- product_attribute_values: nilai per produk. Angka di value_number (bool = 1/0), pilihan di value_text,
+--   dipisah supaya filter & facet count bisa pakai index (attribute_id, value_*, product_id).
+-- Menambah filter baru = 1 baris attributes + baris category_attributes + isi nilainya; tanpa ubah kode.
+-- ============================================================
+DROP TABLE IF EXISTS `attributes`;
+CREATE TABLE `attributes` (
+    `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `key` VARCHAR(50) NOT NULL COMMENT 'Kunci di URL filter, misal battery_mah',
+    `label` VARCHAR(100) NOT NULL,
+    `type` ENUM('range', 'enum', 'bool') NOT NULL,
+    `unit` VARCHAR(20) NULL DEFAULT NULL,
+    `options` JSON NULL DEFAULT NULL COMMENT 'enum: [{"value","label"}]',
+    `buckets` JSON NULL DEFAULT NULL COMMENT 'range: [{"min","max","label"}], inklusif, tanpa celah',
+    `sort_order` INT NOT NULL DEFAULT 0,
+    `created_at` TIMESTAMP NULL DEFAULT NULL,
+    `updated_at` TIMESTAMP NULL DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `attributes_key_unique` (`key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `category_attributes`;
+CREATE TABLE `category_attributes` (
+    `category_id` BIGINT UNSIGNED NOT NULL,
+    `attribute_id` BIGINT UNSIGNED NOT NULL,
+    `sort_order` INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (`category_id`, `attribute_id`),
+    KEY `category_attributes_attribute_id_foreign` (`attribute_id`),
+    CONSTRAINT `category_attributes_category_id_foreign` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `category_attributes_attribute_id_foreign` FOREIGN KEY (`attribute_id`) REFERENCES `attributes` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+DROP TABLE IF EXISTS `product_attribute_values`;
+CREATE TABLE `product_attribute_values` (
+    `product_id` BIGINT UNSIGNED NOT NULL,
+    `attribute_id` BIGINT UNSIGNED NOT NULL,
+    `value_number` DECIMAL(12,3) NULL DEFAULT NULL COMMENT 'range; bool disimpan 1/0',
+    `value_text` VARCHAR(100) NULL DEFAULT NULL COMMENT 'enum',
+    PRIMARY KEY (`product_id`, `attribute_id`),
+    KEY `pav_attribute_number_index` (`attribute_id`, `value_number`, `product_id`),
+    KEY `pav_attribute_text_index` (`attribute_id`, `value_text`, `product_id`),
+    CONSTRAINT `pav_product_id_foreign` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `pav_attribute_id_foreign` FOREIGN KEY (`attribute_id`) REFERENCES `attributes` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================================
@@ -752,16 +808,25 @@ INSERT INTO `brands` (`name`, `slug`, `origin`, `created_at`, `updated_at`) VALU
 ('Dinner Lady', 'dinner-lady', 'UK', NOW(), NOW());
 
 -- Categories
-INSERT INTO `categories` (`name`, `slug`, `created_at`, `updated_at`) VALUES
-('Box Mod', 'box-mod', NOW(), NOW()),
-('Pod System', 'pod-system', NOW(), NOW()),
-('Disposable', 'disposable', NOW(), NOW()),
-('E-Liquid Freebase', 'e-liquid-freebase', NOW(), NOW()),
-('E-Liquid Salt Nic', 'e-liquid-salt-nic', NOW(), NOW()),
-('Accessories', 'accessories', NOW(), NOW()),
-('RDA', 'rda', NOW(), NOW()),
-('Sub-Ohm Kit', 'sub-ohm-kit', NOW(), NOW()),
-('AIO System', 'aio-system', NOW(), NOW());
+INSERT INTO `categories` (`id`, `name`, `slug`, `parent_id`, `sort_order`, `icon`, `legacy_slugs`, `created_at`, `updated_at`) VALUES
+(6, 'Accessories', 'accessories', NULL, 4, 'accessory', NULL, NOW(), NOW()),
+(10, 'Devices', 'devices', NULL, 1, 'device', NULL, NOW(), NOW()),
+(11, 'Atomizers', 'atomizers', NULL, 2, 'atomizer', NULL, NOW(), NOW()),
+(12, 'Liquids', 'liquids', NULL, 3, 'liquid', NULL, NOW(), NOW()),
+(1, 'Box Mod', 'box-mod', 10, 2, 'mod', NULL, NOW(), NOW()),
+(2, 'Pod System', 'pod-system', 10, 1, 'pod', '["aio-system"]', NOW(), NOW()),
+(3, 'Disposable', 'disposable', 10, 4, 'disposable', NULL, NOW(), NOW()),
+(4, 'Freebase', 'freebase', 12, 1, 'liquid', '["e-liquid-freebase"]', NOW(), NOW()),
+(5, 'Salt Nic', 'salt-nic', 12, 2, 'liquid', '["e-liquid-salt-nic"]', NOW(), NOW()),
+(7, 'RDA', 'rda', 11, 1, 'rda', NULL, NOW(), NOW()),
+(13, 'Starter Kit', 'starter-kit', 10, 3, 'kit', '["sub-ohm-kit"]', NOW(), NOW()),
+(14, 'RTA', 'rta', 11, 2, 'rda', NULL, NOW(), NOW()),
+(15, 'Sub-Ohm Tank', 'sub-ohm-tank', 11, 3, 'tank', NULL, NOW(), NOW()),
+(16, 'Coil', 'coil', 6, 1, 'coil', NULL, NOW(), NOW()),
+(17, 'Cartridge/Pod', 'cartridge-pod', 6, 2, 'pod', NULL, NOW(), NOW()),
+(18, 'Battery', 'battery', 6, 3, 'battery', NULL, NOW(), NOW()),
+(19, 'Charger', 'charger', 6, 4, 'charger', NULL, NOW(), NOW()),
+(20, 'Cotton & Wire', 'cotton-wire', 6, 5, 'coil', NULL, NOW(), NOW());
 
 -- Products (harga dalam Rupiah)
 INSERT INTO `products` (`sku`, `name`, `slug`, `category_id`, `brand_id`, `description`, `price`, `original_price`, `stock`, `badge`, `rating`, `total_reviews`, `image`, `status`, `created_at`, `updated_at`) VALUES
@@ -770,9 +835,9 @@ INSERT INTO `products` (`sku`, `name`, `slug`, `category_id`, `brand_id`, `descr
 ('PRD-003', 'Neon Drift 5000', 'neon-drift-5000', 3, 3, 'Pre-filled with 12ml of premium e-liquid, delivering up to 5000 puffs. 10 vibrant flavors with draw-activated firing. No charging, no refilling.', 99000, NULL, 120, NULL, 4.5, 412, '/img/product-disposable.png', 'active', NOW(), NOW()),
 ('PRD-004', 'Quantum Coil RDA', 'quantum-coil-rda', 7, 4, 'Postless build deck with deep juice well, honeycomb airflow system, and 810 resin drip tip. 304 stainless steel with gold-plated 510 pin.', 249000, 299000, 30, 'Hot', 4.7, 189, '/img/product-rda.png', 'active', NOW(), NOW()),
 ('PRD-005', 'Eclipse Mini Pod', 'eclipse-mini-pod', 2, 2, 'Ultra-portable and featherlight. 400mAh battery, auto-draw activation, and magnetic pod connection. The perfect companion for vapers on the go.', 189000, NULL, 60, NULL, 4.3, 98, '/img/product-pod.png', 'active', NOW(), NOW()),
-('PRD-006', 'Storm Breaker Kit', 'storm-breaker-kit', 8, 4, 'Powerful 80W mod with top-fill sub-ohm tank. Supports regular and mesh coils. 3000mAh internal battery, 5-click safety lock, and OLED display.', 429000, 549000, 25, 'Sale', 4.6, 267, '/img/product-boxmod.png', 'active', NOW(), NOW()),
+('PRD-006', 'Storm Breaker Kit', 'storm-breaker-kit', 13, 4, 'Powerful 80W mod with top-fill sub-ohm tank. Supports regular and mesh coils. 3000mAh internal battery, 5-click safety lock, and OLED display.', 429000, 549000, 25, 'Sale', 4.6, 267, '/img/product-boxmod.png', 'active', NOW(), NOW()),
 ('PRD-007', 'Phantom Cloud X', 'phantom-cloud-x', 1, 1, 'Single 21700 battery mod with 100W output, ergonomic grip, and advanced safety protections. Includes 4ml mesh coil tank.', 499000, NULL, 35, NULL, 4.4, 143, '/img/product-boxmod.png', 'active', NOW(), NOW()),
-('PRD-008', 'Infinity Loop AIO', 'infinity-loop-aio', 9, 2, 'All-In-One system with replaceable coils, 1500mAh battery, and 3.5ml capacity. Compatible with freebase and nicotine salt e-liquids.', 349000, 449000, 40, 'Popular', 4.6, 321, '/img/product-disposable.png', 'active', NOW(), NOW());
+('PRD-008', 'Infinity Loop AIO', 'infinity-loop-aio', 2, 2, 'All-In-One system with replaceable coils, 1500mAh battery, and 3.5ml capacity. Compatible with freebase and nicotine salt e-liquids.', 349000, 449000, 40, 'Popular', 4.6, 321, '/img/product-disposable.png', 'active', NOW(), NOW());
 
 -- Product Specs
 INSERT INTO `product_specs` (`product_id`, `spec_value`, `sort_order`) VALUES
@@ -792,6 +857,75 @@ INSERT INTO `product_specs` (`product_id`, `spec_value`, `sort_order`) VALUES
 (7, '100W Output', 1), (7, 'Single 21700', 2), (7, '4ml Tank', 3), (7, 'Mesh Coil', 4), (7, 'Ergonomic Design', 5),
 -- Infinity Loop AIO (id=8)
 (8, '1500mAh Battery', 1), (8, '3.5ml Capacity', 2), (8, 'Replaceable Coils', 3), (8, 'Type-C Fast Charge', 4), (8, 'Dual Liquid Compatible', 5);
+
+-- Filterable attributes (range = buckets, enum = options, bool = 1/0 in value_number)
+INSERT INTO `attributes` (`id`, `key`, `label`, `type`, `unit`, `options`, `buckets`, `sort_order`, `created_at`, `updated_at`) VALUES
+(1, 'battery_mah', 'Kapasitas baterai', 'range', 'mAh', NULL, '[{"max":799,"label":"< 800 mAh"},{"min":800,"max":1200,"label":"800–1.200 mAh"},{"min":1201,"label":"> 1.200 mAh"}]', 1, NOW(), NOW()),
+(2, 'pod_ml', 'Kapasitas pod', 'range', 'ml', NULL, '[{"max":1.9,"label":"< 2 ml"},{"min":2,"max":3,"label":"2–3 ml"},{"min":3.1,"label":"> 3 ml"}]', 2, NOW(), NOW()),
+(3, 'pod_type', 'Jenis pod', 'enum', NULL, '[{"value":"refillable","label":"Refillable"},{"value":"prefilled","label":"Non-refillable"}]', NULL, 3, NOW(), NOW()),
+(4, 'max_watt', 'Daya maksimal', 'range', 'W', NULL, '[{"max":100,"label":"≤ 100 W"},{"min":101,"max":200,"label":"101–200 W"},{"min":201,"label":"> 200 W"}]', 1, NOW(), NOW()),
+(5, 'battery_type', 'Tipe baterai', 'enum', NULL, '[{"value":"internal","label":"Internal"},{"value":"18650","label":"18650"},{"value":"21700","label":"21700"}]', NULL, 2, NOW(), NOW()),
+(6, 'battery_count', 'Jumlah baterai', 'enum', NULL, '[{"value":"single","label":"Single"},{"value":"dual","label":"Dual"}]', NULL, 3, NOW(), NOW()),
+(7, 'puffs', 'Jumlah puff', 'range', 'puff', NULL, '[{"max":2999,"label":"< 3.000"},{"min":3000,"max":6000,"label":"3.000–6.000"},{"min":6001,"label":"> 6.000"}]', 1, NOW(), NOW()),
+(8, 'flavor', 'Rasa', 'enum', NULL, '[{"value":"fruit","label":"Buah"},{"value":"mint","label":"Mint"},{"value":"dessert","label":"Dessert"},{"value":"tobacco","label":"Tembakau"}]', NULL, 2, NOW(), NOW()),
+(9, 'nicotine_mg', 'Kadar nikotin', 'enum', 'mg', '[{"value":"3","label":"3 mg"},{"value":"6","label":"6 mg"},{"value":"12","label":"12 mg"},{"value":"20","label":"20 mg"},{"value":"25","label":"25 mg"},{"value":"35","label":"35 mg"},{"value":"50","label":"50 mg"}]', NULL, 3, NOW(), NOW()),
+(10, 'diameter_mm', 'Diameter', 'enum', NULL, '[{"value":"22","label":"22 mm"},{"value":"24","label":"24 mm"},{"value":"25+","label":"25 mm+"}]', NULL, 1, NOW(), NOW()),
+(11, 'coil_deck', 'Deck coil', 'enum', NULL, '[{"value":"single","label":"Single coil"},{"value":"dual","label":"Dual coil"}]', NULL, 2, NOW(), NOW()),
+(12, 'squonk', 'Squonk BF pin', 'bool', NULL, NULL, NULL, 3, NOW(), NOW()),
+(13, 'nicotine_type', 'Jenis nikotin', 'enum', NULL, '[{"value":"freebase","label":"Freebase"},{"value":"salt","label":"Salt nic"}]', NULL, 1, NOW(), NOW()),
+(14, 'volume_ml', 'Volume', 'enum', 'ml', '[{"value":"30","label":"30 ml"},{"value":"60","label":"60 ml"},{"value":"100","label":"100 ml"}]', NULL, 4, NOW(), NOW()),
+(15, 'flavor_profile', 'Profil rasa', 'enum', NULL, '[{"value":"fruit","label":"Buah"},{"value":"dessert","label":"Dessert"},{"value":"menthol","label":"Menthol"},{"value":"tobacco","label":"Tembakau"}]', NULL, 5, NOW(), NOW());
+
+-- Filters per category (a category also gets its parent group's)
+INSERT INTO `category_attributes` (`category_id`, `attribute_id`, `sort_order`) VALUES
+(2, 1, 1),
+(2, 2, 2),
+(2, 3, 3),
+(1, 4, 1),
+(1, 5, 2),
+(1, 6, 3),
+(13, 4, 1),
+(13, 5, 2),
+(13, 6, 3),
+(3, 7, 1),
+(3, 8, 2),
+(3, 9, 3),
+(7, 10, 1),
+(7, 11, 2),
+(7, 12, 3),
+(14, 10, 1),
+(14, 11, 2),
+(15, 10, 1),
+(12, 13, 1),
+(12, 9, 2),
+(12, 14, 3),
+(12, 15, 4);
+
+INSERT INTO `product_attribute_values` (`product_id`, `attribute_id`, `value_number`, `value_text`) VALUES
+(1, 1, 1000, NULL),
+(1, 2, 2, NULL),
+(1, 3, NULL, 'refillable'),
+(2, 4, 220, NULL),
+(2, 5, NULL, '18650'),
+(2, 6, NULL, 'dual'),
+(3, 7, 5000, NULL),
+(3, 8, NULL, 'fruit'),
+(3, 9, NULL, '50'),
+(4, 10, NULL, '24'),
+(4, 11, NULL, 'dual'),
+(4, 12, 1, NULL),
+(5, 1, 400, NULL),
+(5, 2, 1.5, NULL),
+(5, 3, NULL, 'refillable'),
+(6, 4, 80, NULL),
+(6, 5, NULL, 'internal'),
+(6, 6, NULL, 'single'),
+(7, 4, 100, NULL),
+(7, 5, NULL, '21700'),
+(7, 6, NULL, 'single'),
+(8, 1, 1500, NULL),
+(8, 2, 3.5, NULL),
+(8, 3, NULL, 'refillable');
 
 -- Hero Sliders
 INSERT INTO `hero_sliders` (`title_line_1`, `title_line_2`, `subtitle`, `image`, `button_text`, `button_url`, `sort_order`, `is_active`, `created_at`, `updated_at`) VALUES
