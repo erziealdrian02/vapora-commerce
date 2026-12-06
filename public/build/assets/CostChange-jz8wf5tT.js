@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-BZhWhzCf.js";import{t}from"./money-C8XMNWIl.js";var n=e();function r({now:e,before:r,className:i=``}){if(e==null||r==null||e===r)return null;let a=e>r;return(0,n.jsxs)(`span`,{className:`${a?`text-amber-400`:`text-emerald-400`} ${i}`,children:[a?`naik`:`turun`,` `,t(Math.abs(e-r))]})}export{r as t};

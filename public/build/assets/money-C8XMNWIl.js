@@ -1,0 +1,1 @@
+var e=new Intl.NumberFormat(`id-ID`,{style:`currency`,currency:`IDR`,maximumFractionDigits:0}),t=new Intl.NumberFormat(`id-ID`,{style:`currency`,currency:`IDR`,notation:`compact`,maximumFractionDigits:1}),n=t=>e.format(Math.round(Number(t)||0)),r=e=>t.format(Number(e)||0),i=e=>Math.round(Number(e)||0);export{r as n,i as r,n as t};

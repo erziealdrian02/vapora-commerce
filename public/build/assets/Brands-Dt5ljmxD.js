@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-BZhWhzCf.js";import{t}from"./CatalogTablePage-Cpk7sKHJ.js";var n=e();function r(){return(0,n.jsx)(t,{table:`brands`,fk:`brand_id`,title:`Merek`,noun:`merek`,header:`Merek Produk`,namePlaceholder:`Contoh: Voopoo`,fields:[{key:`origin`,label:`Negara Asal`,placeholder:`Contoh: USA`}]})}export{r as default};
