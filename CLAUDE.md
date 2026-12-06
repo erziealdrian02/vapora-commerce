@@ -62,7 +62,7 @@ Admin page (Barang / Kategori / Merek / User)
 - **Exception: dashboard sales use real MySQL, not the mock.** The "Ringkasan Penjualan" chart and the "Pendapatan" and "Order Hari Ini" cards call `GET /api/admin/sales/summary` (`Admin/SalesSummaryController`, logic in `app/Sales/SalesSummary.php`), which runs a `GROUP BY` on the MySQL `orders` table. So orders made in the mock POS do **not** show up there.
   - Counted as a sale: `status != cancelled`, `payment_status != refunded`, and (`paid` or `completed`). Bucketed by `created_at` in Asia/Jakarta, weeks start Monday, max 120 points, max 5 years, 60 s cache.
   - Dev data: `php artisan sales:demo` writes ~2 years of `DEMO-xxxxxx` orders ending today (production needs `--force`, for demo servers); `--clear` removes them.
-  - `database/lunar_vape_demo.sql` = full demo database (schema + seed + real password hashes + DEMO orders + migrations rows), generated: import `vaporix_schema.sql` into an empty DB, `db:seed`, `sales:demo`, insert the 3 migrations rows, `mysqldump` (volatile Laravel tables structure only). Regenerate it after schema or seed changes; don't hand-edit.
+  - `database/lunar_vape_demo.sql` = full demo database (schema + seed + real password hashes + DEMO orders + migrations rows), generated: import `vaporix_schema.sql` into an empty DB, `db:seed`, `sales:demo`, insert a `migrations` row for **every** file in `database/migrations` (batch 1, so prod's `migrate` doesn't re-run them), `mysqldump` (volatile Laravel tables structure only). Regenerate it after schema or seed changes; don't hand-edit.
   - The granularity rules exist twice: `SalesSummary.php` and `resources/js/lib/sales.js`. Change both (tests: `tests/Unit/SalesSummaryTest.php`).
   - `compare=previous` shifts calendar ranges by whole months (KPI cards); `compare=weekday` (chart, daily/hourly) shifts by the smallest multiple of 7 days so weekdays line up. While a range includes now, the comparison stops at the same elapsed time and the response's `compareUntil` drives the "s/d 14:30" text.
   - Daily buckets carry `ma7` (trailing 7-day average; AOV as sum/sum over the window) for the "Rata-rata 7 hari" toggle.
@@ -73,7 +73,21 @@ Admin page (Barang / Kategori / Merek / User)
 ## Database (MySQL, Laragon)
 
 - DB `vapor_dev`, credentials in `.env`. **Check `.env` before any artisan command that touches the DB**: it may point to the production host. Override with `DB_HOST=127.0.0.1 DB_USERNAME=root DB_PASSWORD=... DB_DATABASE=vapor_dev php artisan ...` for local work. The mysql client is at `C:\laragon\bin\mysql\mysql-8.0.30-winx64\bin\mysql.exe`.
-- The schema lives in `database/vaporix_schema.sql` (33 tables + seed). Only `users`, `cache` and `jobs` have Laravel migrations. **Never run `migrate:fresh`**: it drops the 30 tables that exist only in the SQL file.
+- The schema lives in `database/vaporix_schema.sql` (38 tables + seed) **and** in Laravel migrations. Keep both in step.
+- **Migrations (`php artisan migrate`) are how schema changes reach prod.**
+  - `2026_12_05_000010` … `000290_create_<table>_table`: one Schema-builder migration per store table (29). They were generated from `lunar_vape_demo.sql` and ordered by foreign key: lookup tables first, then `products`/`orders`, then their child tables. Each starts with `if (Schema::hasTable(...)) return;`, so on databases imported from SQL (prod) they are no-ops. On an empty database `php artisan migrate` builds a schema verified identical to `lunar_vape_demo.sql`: columns, types, defaults, collations, comments, 101 indexes and 29 FKs. The only difference is `cache`/`cache_locks`, which come from Laravel's own `0001_*` migration (`expiration` bigint + index).
+  - New laptop: create an empty DB, `php artisan migrate`. Data is separate: import `lunar_vape_demo.sql` instead, or run `db:seed` (users) + `sales:demo` (orders).
+  - Never edit an existing migration to change a table. Add a new one.
+  - `2026_12_06_000002_categories_tree_and_attribute_filters` is the 6 Dec patch (`database/patches/2026-12-06_kategori_dan_filter.sql`). It skips itself if `categories.parent_id` already exists, so it is safe whether or not the patch was run by hand on prod.
+- **New table or column:**
+  1. `php artisan make:migration ...`. Make it idempotent with `Schema::hasTable` / `hasColumn` when prod might already have it.
+  2. Update `vaporix_schema.sql` with the same change.
+  3. Update the mock (`seed.js`, plus a `migrate()` step in `db.js`) if the admin uses the table.
+  4. Regenerate `lunar_vape_demo.sql`.
+  5. On prod: `php artisan migrate --force`.
+- Migrations carry schema, not data. Catalog seed data still comes from importing the SQL file. The users come from `db:seed`.
+- **Never run `migrate:fresh` or `migrate:rollback` against a database with real data.** The table migrations' `down()` drops each store table.
+- `.env` points to the **prod** database. Test migrations against a throwaway local DB by overriding the env: `DB_HOST=127.0.0.1 DB_DATABASE=zz_test DB_USERNAME=root DB_PASSWORD=... php artisan migrate`. Check the target with `php artisan db:show` first.
 - The SQL file's user rows have placeholder password hashes. Run `php artisan db:seed` after importing.
 
 ## Money: Rupiah only
