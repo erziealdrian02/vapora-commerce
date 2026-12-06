@@ -8,6 +8,7 @@ import { backfillOrderEntries } from './ledgerRules';
 
 const KEY = 'lunar_mock_db_v1';
 const EVENT = 'mockdb:change';
+export const SAVE_FAILED = 'mockdb:save-failed';
 const listeners = new Set();
 
 function load() {
@@ -81,7 +82,12 @@ function commit(next) {
     state = next;
     try {
         localStorage.setItem(KEY, JSON.stringify(state));
-    } catch {}
+    } catch {
+        // Usually the ~5 MB localStorage quota (pictures take the most). The change stays only until reload,
+        // so tell the user instead of losing it silently (AdminLayout shows the alert). Deferred so it lands after
+        // the page's own "saved" toast: only one toast shows at a time and this one must be the one left on screen.
+        setTimeout(() => window.dispatchEvent(new Event(SAVE_FAILED)), 0);
+    }
     listeners.forEach((l) => l());
     window.dispatchEvent(new Event(EVENT));
 }

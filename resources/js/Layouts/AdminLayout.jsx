@@ -1,8 +1,8 @@
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import BrandLogo from '@/Components/BrandLogo';
 import { BRAND } from '@/config/brand';
 import { Link, usePage } from '@inertiajs/react';
-import { db } from '@/mock/db';
+import { db, SAVE_FAILED } from '@/mock/db';
 import { useAlert } from '@/Contexts/AlertContext';
 import AdminDialog, { DialogActions } from '@/Components/AdminDialog';
 
@@ -12,7 +12,6 @@ const SidebarContent = ({ user, getNavClass, setSidebarOpen }) => (
         <div className="h-16 flex items-center justify-between px-5 border-b border-border shrink-0">
             <Link href="/dashboard" aria-label={`${BRAND.name} Admin`} className="flex items-center gap-3 min-w-0">
                 <BrandLogo variant="horizontal" size="md" alt="" className="h-9 w-auto" />
-                <span className="text-text-muted text-sm">Admin</span>
             </Link>
             {/* Close button inside mobile sidebar */}
             {setSidebarOpen && (
@@ -108,6 +107,13 @@ export default function AdminLayout({ header, children }) {
         document.documentElement.classList.add('admin-compact');
         return () => document.documentElement.classList.remove('admin-compact');
     }, []);
+
+    // The browser refused to save the mock DB (storage full): the last change is gone after a reload
+    useEffect(() => {
+        const warn = () => showAlert('Penyimpanan browser penuh. Perubahan terakhir hanya bertahan sampai halaman dimuat ulang. Hapus gambar besar atau reset data mock.', 'error');
+        window.addEventListener(SAVE_FAILED, warn);
+        return () => window.removeEventListener(SAVE_FAILED, warn);
+    }, [showAlert]);
 
     const getNavClass = (path, exact = false) => {
         const currentPath = window.location.pathname;

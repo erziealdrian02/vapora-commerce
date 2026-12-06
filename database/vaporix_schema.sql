@@ -236,6 +236,8 @@ CREATE TABLE `orders` (
     `user_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'Customer yang memesan (NULL untuk POS guest)',
     `staff_id` BIGINT UNSIGNED NULL DEFAULT NULL COMMENT 'Staff/Kasir yang memproses (untuk POS)',
     `source` ENUM('online', 'pos') NOT NULL DEFAULT 'online',
+    `customer_name` VARCHAR(255) NULL DEFAULT NULL COMMENT 'Nama pembeli (POS tanpa akun) / snapshot nama penerima',
+    `staff_name` VARCHAR(255) NULL DEFAULT NULL COMMENT 'Snapshot nama kasir untuk struk',
 
     -- Informasi Pengiriman (untuk online order)
     `shipping_name` VARCHAR(255) NULL DEFAULT NULL,
@@ -257,6 +259,9 @@ CREATE TABLE `orders` (
     `payment_method` ENUM('transfer', 'ewallet', 'cod', 'cash', 'card') NOT NULL DEFAULT 'transfer',
     `payment_status` ENUM('unpaid', 'paid', 'refunded') NOT NULL DEFAULT 'unpaid',
     `paid_at` TIMESTAMP NULL DEFAULT NULL,
+    `paid_amount` DECIMAL(12,2) NULL DEFAULT NULL COMMENT 'Uang yang diterima (POS tunai bisa lebih dari grand_total)',
+    `change_amount` DECIMAL(12,2) NOT NULL DEFAULT 0.00 COMMENT 'Kembalian',
+    `payment_reference` VARCHAR(100) NULL DEFAULT NULL COMMENT 'No. referensi kartu / transfer / e-wallet',
 
     -- Status Pesanan
     `status` ENUM('pending', 'processing', 'shipped', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
@@ -730,9 +735,12 @@ INSERT INTO `web_settings` (`key`, `value`, `group`, `created_at`, `updated_at`)
 ('about_background_image', NULL, 'general', NOW(), NOW());
 
 -- Default Admin User (password: password)
-INSERT INTO `users` (`name`, `email`, `email_verified_at`, `password`, `role`, `status`, `created_at`, `updated_at`) VALUES
-('Admin Vaporix', 'admin@vaporix.test', NOW(), '$2y$12$hash_placeholder_replace_me', 'super_admin', 'active', NOW(), NOW()),
-('Kasir Cabang 1', 'kasir1@vaporix.test', NOW(), '$2y$12$hash_placeholder_replace_me', 'staff', 'active', NOW(), NOW());
+-- Same four accounts as database/seeders/UserSeeder.php and the mock seed (Budi = id 3 owns sample order ORD-2026-X9T2)
+INSERT INTO `users` (`name`, `email`, `email_verified_at`, `password`, `phone`, `address`, `role`, `status`, `created_at`, `updated_at`) VALUES
+('Admin Vaporix', 'admin@vaporix.test', NOW(), '$2y$12$hash_placeholder_replace_me', NULL, NULL, 'super_admin', 'active', NOW(), NOW()),
+('Kasir Cabang 1', 'kasir1@vaporix.test', NOW(), '$2y$12$hash_placeholder_replace_me', NULL, NULL, 'staff', 'active', NOW(), NOW()),
+('Budi Santoso', 'budi@example.com', NOW(), '$2y$12$hash_placeholder_replace_me', '+62 812-1111-2222', 'Jl. Sudirman No. 10, Jakarta Pusat', 'customer', 'active', NOW(), NOW()),
+('Siti Aminah', 'siti@example.com', NULL, '$2y$12$hash_placeholder_replace_me', '+62 813-3333-4444', 'Jl. Gatot Subroto No. 25, Bandung', 'customer', 'inactive', NOW(), NOW());
 
 -- Brands
 INSERT INTO `brands` (`name`, `slug`, `origin`, `created_at`, `updated_at`) VALUES
@@ -819,11 +827,34 @@ INSERT INTO `stock_receipt_items` (`stock_receipt_id`, `product_id`, `product_na
 (2, 6, 'Storm Breaker Kit', 'PRD-006', 10, 15, 25, '2026-12-03 14:40:00', '2026-12-03 14:40:00'),
 (2, 4, 'Quantum Coil RDA', 'PRD-004', 12, 18, 30, '2026-12-03 14:40:00', '2026-12-03 14:40:00');
 
--- Rekening buku besar (sama dengan seed mock; pesanan contoh hanya ada di mock, jadi ledger_entries di sini kosong)
+-- Rekening buku besar (sama dengan seed mock)
 INSERT INTO `accounts` (`name`, `type`, `account_number`, `opening_balance`, `payment_methods`, `status`, `note`, `created_at`, `updated_at`) VALUES
 ('Kas Toko', 'cash', NULL, 2000000.00, '["cash"]', 'active', 'Laci kasir', NOW(), NOW()),
 ('Bank BCA', 'bank', NULL, 15000000.00, '["card","transfer"]', 'active', NULL, NOW(), NOW()),
 ('E-Wallet (QRIS)', 'ewallet', NULL, 0.00, '["ewallet"]', 'active', NULL, NOW(), NOW());
+
+-- Sample orders (same as resources/js/mock/seed.js). Timestamps are UTC, the app timezone.
+INSERT INTO `orders` (`id`, `order_number`, `user_id`, `staff_id`, `source`, `customer_name`, `staff_name`, `shipping_name`, `shipping_phone`, `shipping_address`, `subtotal`, `shipping_cost`, `tax_amount`, `discount_amount`, `grand_total`, `payment_method`, `payment_status`, `paid_at`, `paid_amount`, `change_amount`, `payment_reference`, `status`, `notes`, `created_at`, `updated_at`) VALUES
+(1, 'ORD-2026-X9T2', 3, NULL, 'online', 'Budi Santoso', NULL, 'Budi Santoso', '+62 812-1111-2222', 'Jl. Sudirman No. 10, Jakarta Pusat', 487000.00, 15000.00, 0.00, 0.00, 502000.00, 'transfer', 'unpaid', NULL, NULL, 0.00, NULL, 'pending', NULL, '2026-03-31 03:24:00', '2026-03-31 03:24:00'),
+(2, 'ORD-2026-X9T3', NULL, NULL, 'online', 'Sarah Johnson', NULL, 'Sarah Johnson', '+62 811-2345-6789', 'Jl. Kemang Raya No. 8, Jakarta Selatan', 429000.00, 15000.00, 0.00, 0.00, 444000.00, 'card', 'paid', '2026-03-31 02:12:00', 444000.00, 0.00, NULL, 'processing', NULL, '2026-03-31 02:12:00', '2026-03-31 02:12:00'),
+(3, 'ORD-2026-X9T4', NULL, NULL, 'online', 'Ahmad Maulana', NULL, 'Ahmad Maulana', '+62 857-4455-6677', 'Jl. Pemuda No. 21, Surabaya', 998000.00, 20000.00, 0.00, 0.00, 1018000.00, 'transfer', 'paid', '2026-03-30 09:45:00', 1018000.00, 0.00, NULL, 'shipped', NULL, '2026-03-30 09:45:00', '2026-03-30 09:45:00'),
+(4, 'ORD-2026-X9T5', NULL, NULL, 'online', 'Dina Lestari', NULL, 'Dina Lestari', '+62 878-9900-1122', 'Jl. Dago No. 45, Bandung', 378000.00, 12000.00, 0.00, 0.00, 390000.00, 'ewallet', 'paid', '2026-03-29 07:20:00', 390000.00, 0.00, NULL, 'completed', NULL, '2026-03-29 07:20:00', '2026-03-29 07:20:00'),
+(5, 'ORD-2026-X9T6', NULL, NULL, 'online', 'Agus Pratama', NULL, 'Agus Pratama', '+62 896-3344-5566', 'Jl. Malioboro No. 3, Yogyakarta', 99000.00, 12000.00, 0.00, 0.00, 111000.00, 'ewallet', 'unpaid', NULL, NULL, 0.00, NULL, 'cancelled', NULL, '2026-03-28 04:05:00', '2026-03-28 04:05:00');
+
+INSERT INTO `order_items` (`order_id`, `product_id`, `product_name`, `product_image`, `price`, `quantity`, `total`, `created_at`, `updated_at`) VALUES
+(1, 1, 'Nebula X Pro', '/img/product-pod.png', 289000.00, 1, 289000.00, '2026-03-31 03:24:00', '2026-03-31 03:24:00'),
+(1, 3, 'Neon Drift 5000', '/img/product-disposable.png', 99000.00, 2, 198000.00, '2026-03-31 03:24:00', '2026-03-31 03:24:00'),
+(2, 6, 'Storm Breaker Kit', '/img/product-boxmod.png', 429000.00, 1, 429000.00, '2026-03-31 02:12:00', '2026-03-31 02:12:00'),
+(3, 2, 'Cyber Pulse 220W', '/img/product-boxmod.png', 749000.00, 1, 749000.00, '2026-03-30 09:45:00', '2026-03-30 09:45:00'),
+(3, 4, 'Quantum Coil RDA', '/img/product-rda.png', 249000.00, 1, 249000.00, '2026-03-30 09:45:00', '2026-03-30 09:45:00'),
+(4, 5, 'Eclipse Mini Pod', '/img/product-pod.png', 189000.00, 2, 378000.00, '2026-03-29 07:20:00', '2026-03-29 07:20:00'),
+(5, 3, 'Neon Drift 5000', '/img/product-disposable.png', 99000.00, 1, 99000.00, '2026-03-28 04:05:00', '2026-03-28 04:05:00');
+
+-- Buku besar: the paid sample orders, posted to the account that takes their payment method
+INSERT INTO `ledger_entries` (`entry_number`, `entry_date`, `account_id`, `direction`, `amount`, `category`, `description`, `reference_type`, `reference_id`, `reference_number`, `staff_id`, `created_at`, `updated_at`) VALUES
+('BB-20260329-0001', '2026-03-29', 3, 'in', 390000.00, 'Penjualan', 'Pembayaran pesanan ORD-2026-X9T5', 'order', 4, 'ORD-2026-X9T5', NULL, '2026-03-29 07:20:00', '2026-03-29 07:20:00'),
+('BB-20260330-0001', '2026-03-30', 2, 'in', 1018000.00, 'Penjualan', 'Pembayaran pesanan ORD-2026-X9T4', 'order', 3, 'ORD-2026-X9T4', NULL, '2026-03-30 09:45:00', '2026-03-30 09:45:00'),
+('BB-20260331-0001', '2026-03-31', 2, 'in', 444000.00, 'Penjualan', 'Pembayaran pesanan ORD-2026-X9T3', 'order', 2, 'ORD-2026-X9T3', NULL, '2026-03-31 02:12:00', '2026-03-31 02:12:00');
 
 -- Coupon Sample
 INSERT INTO `coupons` (`code`, `description`, `type`, `value`, `is_active`, `created_at`, `updated_at`) VALUES

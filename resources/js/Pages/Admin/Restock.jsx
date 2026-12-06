@@ -35,13 +35,14 @@ export default function Restock() {
     const [justAdded, setJustAdded] = useState(null);
 
     // New product created from here: show it in the list with its incoming qty pre-filled
-    const onProductCreated = (row, qtyIn) => {
+    const onProductCreated = (row, qtyIn, costIn = null) => {
+        if (costIn !== null) setCost((prev) => ({ ...prev, [row.id]: String(costIn) }));
         setNewProduct(null);
         setQuery('');
         setLowOnly(false);
         setQty((prev) => ({ ...prev, [row.id]: qtyIn > 0 ? String(qtyIn) : '' }));
         setJustAdded(row.id);
-        showAlert(`${row.name} ditambahkan${qtyIn > 0 ? `, ${num(qtyIn)} unit masuk ke daftar restock` : ''}`);
+        showAlert(`${row.name} ditambahkan${qtyIn > 0 ? `, ${num(qtyIn)} unit masuk ke daftar restock` : ''}${costIn !== null ? ` · harga beli Rp ${num(costIn)}` : ''}`);
     };
 
     const q = query.trim().toLowerCase();

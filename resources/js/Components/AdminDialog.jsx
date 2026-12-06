@@ -4,12 +4,13 @@ export const inputClass = 'w-full bg-dark border border-border rounded-lg px-3 h
 export const labelClass = 'block text-sm font-medium text-text-secondary mb-1.5';
 const btn = 'h-10 px-4 rounded-lg text-sm font-medium transition-colors';
 
+// wide: false = small form, true = max-w-2xl, 'xl' = max-w-3xl (three-column forms)
 export default function AdminDialog({ show, onClose, title, children, wide = false }) {
     return (
         <Dialog open={show} onClose={onClose} className="relative z-50">
             <div className="fixed inset-0 bg-black/60" aria-hidden="true" />
             <div className="fixed inset-0 overflow-y-auto p-4 flex items-start sm:items-center justify-center">
-                <DialogPanel className={`w-full ${wide ? 'max-w-2xl' : 'max-w-md'} bg-surface border border-border rounded-2xl p-6`}>
+                <DialogPanel className={`w-full ${wide === 'xl' ? 'max-w-3xl' : wide ? 'max-w-2xl' : 'max-w-md'} bg-surface border border-border rounded-2xl p-6`}>
                     <DialogTitle className="text-lg font-semibold text-text-primary mb-5">{title}</DialogTitle>
                     {children}
                 </DialogPanel>
@@ -18,9 +19,9 @@ export default function AdminDialog({ show, onClose, title, children, wide = fal
     );
 }
 
-export function DialogActions({ onCancel, submitLabel = 'Simpan', danger = false, onSubmit }) {
+export function DialogActions({ onCancel, submitLabel = 'Simpan', danger = false, onSubmit, className = 'mt-6' }) {
     return (
-        <div className="flex justify-end gap-3 mt-6">
+        <div className={`flex justify-end gap-3 ${className}`}>
             <button type="button" onClick={onCancel} className={`${btn} bg-raised border border-border text-text-primary hover:bg-border`}>Batal</button>
             <button
                 type={onSubmit ? 'button' : 'submit'}

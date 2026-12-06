@@ -15,9 +15,10 @@ export function AlertProvider({ children }) {
 
     useEffect(() => {
         if (alert) {
+            // Errors tend to be longer and need acting on, so they stay a bit longer
             const timer = setTimeout(() => {
                 setAlert(null);
-            }, 3000);
+            }, alert.type === 'error' ? 6000 : 3000);
             return () => clearTimeout(timer);
         }
     }, [alert]);

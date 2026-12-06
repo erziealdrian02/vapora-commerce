@@ -12,9 +12,10 @@ Artisan::command('inspire', function () {
 
 // Dev data for the dashboard sales chart: ~2 years of orders numbered DEMO-xxxxxx in the real
 // `orders` table, so the chart and KPI cards go through the same endpoint as real sales.
-Artisan::command('sales:demo {--clear : Only remove the demo orders}', function () {
-    if (app()->isProduction()) {
-        $this->error('sales:demo tidak boleh dijalankan di production.');
+Artisan::command('sales:demo {--clear : Only remove the demo orders} {--force : Allow on production (demo servers only)}', function () {
+    // Production needs --force on purpose: this deletes and rewrites every DEMO-xxxxxx order
+    if (app()->isProduction() && ! $this->option('force')) {
+        $this->error('sales:demo di production butuh --force (hanya untuk server demo).');
 
         return 1;
     }
