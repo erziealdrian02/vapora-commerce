@@ -22,7 +22,7 @@ export default function Success() {
         <VapeStoreLayout>
             <Head title="Order Confirmed" />
 
-            <section className="pt-28 pb-24">
+            <section className="pt-4 md:pt-28 pb-24">
                 <div className="max-w-2xl mx-auto px-6 text-center">
                     <div className="bg-surface border border-border rounded-2xl p-10 md:p-14">
                         <div className="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-8">

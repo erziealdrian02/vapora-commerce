@@ -55,8 +55,8 @@ export default function Profile({ auth }) {
         <VapeStoreLayout>
             <Head title="My Profile" />
 
-            <div className="pt-28 pb-16 min-h-[80vh]">
-                <div className="max-w-6xl mx-auto px-6">
+            <div className="pt-4 md:pt-28 pb-16 min-h-[80vh]">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     
                     <div className="flex flex-col md:flex-row gap-8">
                         {/* Sidebar Profile Info */}

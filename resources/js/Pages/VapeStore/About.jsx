@@ -7,8 +7,8 @@ export default function About() {
             <Head title="About" />
 
             {/* Hero */}
-            <section className="pt-32 pb-24">
-                <div className="max-w-6xl mx-auto px-6">
+            <section className="pt-4 md:pt-32 pb-24">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <div className="max-w-2xl">
                         <p className="text-primary text-sm font-medium uppercase tracking-widest mb-3">About Us</p>
                         <h1 className="text-4xl sm:text-5xl font-bold text-text-primary leading-tight mb-6 tracking-tight">
@@ -23,7 +23,7 @@ export default function About() {
 
             {/* Story */}
             <section className="py-24 border-t border-border">
-                <div className="max-w-6xl mx-auto px-6">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <div className="grid lg:grid-cols-2 gap-16 items-center">
                         <div>
                             <img src="/img/hero.png" alt="Our Story" className="rounded-2xl w-full" />
@@ -44,7 +44,7 @@ export default function About() {
 
             {/* Vision & Mission */}
             <section className="py-24 border-t border-border">
-                <div className="max-w-6xl mx-auto px-6">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <div className="grid md:grid-cols-2 gap-10">
                         <div className="bg-surface border border-border rounded-2xl p-8 md:p-10">
                             <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center mb-6">
@@ -70,7 +70,7 @@ export default function About() {
 
             {/* Instagram Feed */}
             <section className="py-24 border-t border-border">
-                <div className="max-w-6xl mx-auto px-6">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
                         <div>
                             <p className="text-primary text-sm font-medium uppercase tracking-widest mb-3">Follow Us</p>
@@ -103,7 +103,7 @@ export default function About() {
 
             {/* Map Store Locator */}
             <section className="py-24 border-t border-border">
-                <div className="max-w-6xl mx-auto px-6">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <div className="mb-10 text-center">
                         <p className="text-primary text-sm font-medium uppercase tracking-widest mb-3">Our Location</p>
                         <h2 className="text-3xl font-bold text-text-primary">Visit Our Flagship Store</h2>
@@ -137,7 +137,7 @@ export default function About() {
 
             {/* Stats */}
             <section className="py-24 border-t border-border">
-                <div className="max-w-6xl mx-auto px-6">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
                         <div className="text-center">
                             <div className="text-3xl font-bold text-text-primary mb-1">50K+</div>

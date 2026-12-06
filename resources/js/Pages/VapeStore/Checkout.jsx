@@ -57,8 +57,8 @@ export default function Checkout() {
         <VapeStoreLayout>
             <Head title="Checkout" />
 
-            <section className="pt-28 pb-24">
-                <div className="max-w-6xl mx-auto px-6">
+            <section className="pt-4 md:pt-28 pb-24">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <div className="flex items-center gap-2 text-sm text-text-secondary mb-6">
                         <Link href="/" className="hover:text-text-primary transition-colors">Home</Link>
                         <span className="text-border">/</span>

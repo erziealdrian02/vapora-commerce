@@ -26,7 +26,7 @@ export default function Product({ productId }) {
         return (
             <VapeStoreLayout>
                 <Head title="Product not found" />
-                <div className="max-w-6xl mx-auto px-6 pt-32 pb-24">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 md:pt-32 pb-24">
                     <h1 className="text-2xl font-medium text-text-primary">Product not found</h1>
                     <p className="mt-2 text-text-secondary text-sm">It may have been removed or is no longer available</p>
                     <Link href="/shop" className="inline-flex items-center h-10 px-4 mt-6 rounded-lg bg-raised border border-border text-text-primary text-sm font-medium hover:bg-border transition-colors">Back to shop</Link>
@@ -50,8 +50,8 @@ export default function Product({ productId }) {
             <Head title={`${product.name}`} />
 
             {/* Product Detail */}
-            <section className="pt-28 pb-20">
-                <div className="max-w-6xl mx-auto px-6">
+            <section className="pt-4 md:pt-28 pb-20">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <div className="flex items-center gap-2 text-sm text-text-secondary mb-10">
                         <Link href="/" className="hover:text-text-primary transition-colors">Home</Link>
                         <span className="text-border">/</span>
@@ -60,7 +60,7 @@ export default function Product({ productId }) {
                         <span className="text-text-primary">{product.name}</span>
                     </div>
 
-                    <div className="grid lg:grid-cols-2 gap-14">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-14">
                         {/* Images */}
                         <div className="space-y-4">
                             <div className="bg-surface border border-border rounded-2xl overflow-hidden relative">
@@ -167,7 +167,7 @@ export default function Product({ productId }) {
 
             {/* Related Products */}
             <section className="pb-24 border-t border-border pt-20">
-                <div className="max-w-6xl mx-auto px-6">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <h2 className="text-2xl font-bold text-text-primary mb-10">You Might Also Like</h2>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-7">
                         {relatedProducts.map(p => (

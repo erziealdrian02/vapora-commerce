@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-BZhWhzCf.js";import{t}from"./CatalogTablePage-CYBeUFHH.js";var n=e();function r(){return(0,n.jsx)(t,{table:`categories`,fk:`category_id`,title:`Kategori`,noun:`kategori`,header:`Kategori Produk`,namePlaceholder:`Contoh: Atomizer`})}export{r as default};

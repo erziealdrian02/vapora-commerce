@@ -1,9 +1,9 @@
 import { Link } from '@inertiajs/react';
 import { rupiah } from '@/lib/money';
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, className = '' }) {
     return (
-        <div className="group bg-surface border border-border rounded-2xl overflow-hidden hover:border-text-muted/40 transition-colors">
+        <div className={`group ${className} bg-surface border border-border rounded-2xl overflow-hidden hover:border-text-muted/40 transition-colors`}>
             <div className="relative aspect-[4/3] overflow-hidden bg-deep">
                 {product.badge && (
                     <span className="absolute top-3 left-3 bg-dark/85 border border-border text-text-primary text-xs px-2 py-1 rounded-md z-10">

@@ -12,8 +12,8 @@ export default function Contact() {
         <VapeStoreLayout>
             <Head title="Contact" />
 
-            <section className="pt-32 pb-24">
-                <div className="max-w-6xl mx-auto px-6">
+            <section className="pt-4 md:pt-32 pb-24">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <div className="max-w-2xl mb-14">
                         <p className="text-primary text-sm font-medium uppercase tracking-widest mb-3">Contact</p>
                         <h1 className="text-4xl font-bold text-text-primary mb-4 tracking-tight">Get in Touch</h1>
