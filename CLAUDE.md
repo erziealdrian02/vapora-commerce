@@ -1,7 +1,9 @@
 # Lunar Vape (repo: vapora-commerce)
 
 E-commerce vape store. Laravel 13 + Inertia 2 + React (JSX) + Tailwind v3, MySQL via Laragon.
-The store was renamed from Vaporix to **Lunar Vape**. Old names remain in emails (`@vaporix.com`), seed accounts (`*@vaporix.test`), the SQL file name and the `vaporix_last_order` localStorage key. Keep those unless someone decides otherwise.
+The store was renamed from Vaporix to **Lunar Vape**. Old names remain only where changing them breaks something: seed accounts (`*@vaporix.test`, the "Admin Vaporix" name), the SQL file name, the `vaporix_last_order` localStorage key and the old static prototype in `vape-store/`. Keep those unless someone decides otherwise.
+
+**Store contact data** (name, address, map pin, opening hours, Instagram, WhatsApp, email) lives in `STORE` in `resources/js/config/brand.js`; About, Contact, the footer and the WebSettings default read it. Values marked `TODO` are placeholders. Never hardcode these in a page.
 
 ## Run
 
@@ -43,6 +45,7 @@ Admin page (Barang / Kategori / Merek / User)
   - History is grouped per day with the total units received.
   - There is no edit or undo yet. A wrong entry must be corrected with another restock or in Barang.
   - "+ Barang baru" creates a product from inside a restock: `ProductFormDialog` with `restock`. The product is saved with stock 0, and its incoming quantity is pre-filled in the restock list, so the history shows `0 → n`. If the restock is never saved, the product stays at stock 0.
+- Mock is at v6 (v6 = Indonesian category group names, renamed only where the name was still the old English one; same rule in migration `2026_12_06_000003`).
 - **Schema changes to the mock**: bump `VERSION` in `db.js` and add a step in `migrate()`, so browsers that already hold saved data get the new rows without losing edits.
 - **Buku Besar** (`Admin/Ledger.jsx`, `/admin/ledger`): mock tables `accounts` (rekening) and `ledger_entries` (money in/out). Write through `lib/ledger.js`, never `db.insert` directly; pure rules (numbering, balances, backfill) are in `mock/ledgerRules.js`.
   - Automatic entries: order becomes paid (POS checkout, Pesanan List) = in; refund or back to unpaid = out of the same account; restock "Dibayar dari" = out. Which account takes a sale comes from `accounts.payment_methods` (one active account per method). Automatic entries can't be edited or deleted; correct them at the source or with a manual entry.
@@ -124,7 +127,7 @@ Tokens are in `tailwind.config.js`. Use the token names, not hex values.
 - `BrandMark.jsx` and `ApplicationLogo.jsx` are deprecated wrappers around `BrandLogo`; nothing uses them now.
 - Type: Inter at weights 400/500 (600 at most), JetBrains Mono (`font-mono`) for specs, SKUs and codes. Sentence case. No uppercase tracked labels.
 - Signature details: mono spec readout (`1000mAh · 2ml · 0.8Ω`), cyan corner brackets on the hero spec panel, ルナーベイプ in small muted text.
-- Copy: storefront and admin UI text in Indonesian; category, product and brand names stay English (Pod System, Box Mod). Older storefront pages still have English copy. No exclamation marks, no hype, no claims we can't back up. Confirmed claims: same-day dispatch before 2 PM, 100% authentic, 50K+ vapers, 4.9 rating. "24/7 support" is **not** true.
+- Copy: storefront and admin UI text in Indonesian. Category groups are Indonesian (Perangkat, Atomizer, Liquid, Aksesoris; slugs stay English); product-type sub-categories (Pod System, Box Mod), product and brand names stay English. Home, Contact, Product, Cart and Checkout still have English copy. No exclamation marks, no hype, no claims we can't back up. Confirmed claims: same-day dispatch before 2 PM, 100% authentic, 50K+ vapers, 4.9 rating. "24/7 support" is **not** true.
 - The admin pages have not had the design pass yet (they still use `font-bold`, uppercase headers and `rounded-3xl`). Match their existing style when editing them, or do a proper pass.
 
 ## Code conventions

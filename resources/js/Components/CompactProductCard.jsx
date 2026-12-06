@@ -30,7 +30,7 @@ export default function CompactProductCard({ product, className = '' }) {
                     {product.rating > 0 && (
                         <>
                             <span className="text-text-secondary" aria-hidden="true">★</span> {product.rating}
-                            <span className="sr-only"> out of 5,</span> · {product.reviews}<span className="sr-only"> reviews</span>
+                            <span className="sr-only"> dari 5,</span> · {product.reviews}<span className="sr-only"> ulasan</span>
                         </>
                     )}
                 </p>

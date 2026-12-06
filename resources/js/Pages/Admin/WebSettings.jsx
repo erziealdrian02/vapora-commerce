@@ -2,6 +2,7 @@ import AdminLayout from '@/Layouts/AdminLayout';
 import BrandLogo from '@/Components/BrandLogo';
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
+import { STORE } from '@/config/brand';
 
 export default function WebSettings() {
     const [activeTab, setActiveTab] = useState('identitas');
@@ -23,7 +24,7 @@ export default function WebSettings() {
             { id: 1, title: 'Sejarah Perusahaan', subtitle: 'Bagaimana Kami Dibangun', content: 'Lunar Vape was founded in 2026 with a singular vision: to provide vapers with the highest quality devices and e-liquids on the market.' }
         ],
         contacts: [
-            { id: 1, type: 'email', value: 'support@vaporix.com' },
+            { id: 1, type: 'email', value: STORE.email },
             { id: 2, type: 'phone', value: '+62 812-3456-7890' }
         ]
     });

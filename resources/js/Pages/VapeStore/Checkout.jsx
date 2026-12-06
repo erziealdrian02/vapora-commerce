@@ -105,7 +105,7 @@ export default function Checkout() {
                                             name="phone"
                                             value={formData.phone}
                                             onChange={handleChange}
-                                            placeholder="+1 (555) 000-0000" 
+                                            placeholder="0812-3456-7890" 
                                             className="w-full bg-dark border border-border rounded-lg px-4 py-3 text-text-primary text-sm placeholder-text-secondary/50 focus:outline-none focus:border-primary transition-colors" 
                                         />
                                     </div>

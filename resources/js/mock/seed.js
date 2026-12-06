@@ -20,10 +20,10 @@ const brands = [
 // icon: key for the storefront Categories page (see ICONS in Pages/VapeStore/Categories.jsx).
 // ids 1-7 are kept from the old flat list so existing products keep their category.
 const categories = [
-    { id: 10, name: 'Devices', slug: 'devices', parent_id: null, sort_order: 1, icon: 'device' },
-    { id: 11, name: 'Atomizers', slug: 'atomizers', parent_id: null, sort_order: 2, icon: 'atomizer' },
-    { id: 12, name: 'Liquids', slug: 'liquids', parent_id: null, sort_order: 3, icon: 'liquid' },
-    { id: 6, name: 'Accessories', slug: 'accessories', parent_id: null, sort_order: 4, icon: 'accessory' },
+    { id: 10, name: 'Perangkat', slug: 'devices', parent_id: null, sort_order: 1, icon: 'device' },
+    { id: 11, name: 'Atomizer', slug: 'atomizers', parent_id: null, sort_order: 2, icon: 'atomizer' },
+    { id: 12, name: 'Liquid', slug: 'liquids', parent_id: null, sort_order: 3, icon: 'liquid' },
+    { id: 6, name: 'Aksesoris', slug: 'accessories', parent_id: null, sort_order: 4, icon: 'accessory' },
 
     { id: 2, name: 'Pod System', slug: 'pod-system', parent_id: 10, sort_order: 1, icon: 'pod', legacy_slugs: ['aio-system'] },
     { id: 1, name: 'Box Mod', slug: 'box-mod', parent_id: 10, sort_order: 2, icon: 'mod' },
@@ -39,9 +39,9 @@ const categories = [
 
     { id: 16, name: 'Coil', slug: 'coil', parent_id: 6, sort_order: 1, icon: 'coil' },
     { id: 17, name: 'Cartridge/Pod', slug: 'cartridge-pod', parent_id: 6, sort_order: 2, icon: 'pod' },
-    { id: 18, name: 'Battery', slug: 'battery', parent_id: 6, sort_order: 3, icon: 'battery' },
+    { id: 18, name: 'Baterai', slug: 'battery', parent_id: 6, sort_order: 3, icon: 'battery' },
     { id: 19, name: 'Charger', slug: 'charger', parent_id: 6, sort_order: 4, icon: 'charger' },
-    { id: 20, name: 'Cotton & Wire', slug: 'cotton-wire', parent_id: 6, sort_order: 5, icon: 'coil' },
+    { id: 20, name: 'Kapas & Kawat', slug: 'cotton-wire', parent_id: 6, sort_order: 5, icon: 'coil' },
 ].map((r) => ({ description: null, legacy_slugs: [], ...r, ...stamp }));
 
 // `specs` inlines the product_specs table (spec_value ordered by sort_order)

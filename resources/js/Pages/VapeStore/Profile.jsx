@@ -68,7 +68,7 @@ export default function Profile({ auth }) {
                                     </div>
                                     <div>
                                         <h3 className="text-text-primary font-bold text-lg">E-Commerce User</h3>
-                                        <p className="text-text-secondary text-sm">user@vaporix.test</p>
+                                        <p className="text-text-secondary text-sm">user@lunarvape.test</p>
                                     </div>
                                 </div>
                                 <div className="space-y-2">

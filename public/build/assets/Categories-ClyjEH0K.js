@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-BZhWhzCf.js";import{t}from"./CatalogTablePage-7brTYT3L.js";var n=e();function r(){return(0,n.jsx)(t,{table:`categories`,fk:`category_id`,title:`Kategori`,noun:`kategori`,header:`Kategori Produk`,namePlaceholder:`Contoh: RTA`,tree:!0})}export{r as default};

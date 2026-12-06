@@ -2,13 +2,13 @@ import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import { useCart } from '../Contexts/CartContext';
 import BrandLogo from '@/Components/BrandLogo';
-import { BRAND } from '@/config/brand';
+import { BRAND, STORE } from '@/config/brand';
 
 const navLinks = [
-    { href: '/', label: 'Home' },
-    { href: '/shop', label: 'Shop' },
-    { href: '/about', label: 'About' },
-    { href: '/contact', label: 'Contact' },
+    { href: '/', label: 'Beranda' },
+    { href: '/shop', label: 'Toko' },
+    { href: '/about', label: 'Tentang' },
+    { href: '/contact', label: 'Kontak' },
 ];
 
 const icons = {
@@ -105,7 +105,7 @@ export default function VapeStoreLayout({ children }) {
             <nav ref={navRef} className="fixed top-0 w-full z-50 bg-dark/90 backdrop-blur-md border-b border-border">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6">
                     <div className="flex items-center justify-between h-14 md:h-16">
-                        <Link href="/" aria-label={`${BRAND.name}, home`} className="flex items-center shrink-0">
+                        <Link href="/" aria-label={`${BRAND.name}, beranda`} className="flex items-center shrink-0">
                             {/* Mobile header: icon. Desktop navbar: horizontal logo. */}
                             <BrandLogo variant="icon" size="sm" alt="" className="sm:hidden" />
                             <BrandLogo variant="horizontal" size="md" alt="" className="hidden sm:block" />
@@ -117,11 +117,11 @@ export default function VapeStoreLayout({ children }) {
                         </div>
                         <div className="flex items-center gap-1">
                             {/* Cart and account live in the bottom tab bar below lg */}
-                            <Link href="/cart" aria-label={`Cart, ${cartCount} items`} className="relative hidden lg:flex w-9 h-9 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors">
+                            <Link href="/cart" aria-label={`Keranjang, ${cartCount} barang`} className="relative hidden lg:flex w-9 h-9 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors">
                                 <Icon d={icons.cart} />
                                 <CartBadge count={cartCount} className="top-0.5 right-0.5" />
                             </Link>
-                            <Link href="/user/profile" aria-label="Account" className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors">
+                            <Link href="/user/profile" aria-label="Akun" className="hidden lg:flex w-9 h-9 items-center justify-center rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface transition-colors">
                                 <Icon d={icons.user} />
                             </Link>
                             <button
@@ -155,30 +155,30 @@ export default function VapeStoreLayout({ children }) {
                             <BrandLogo variant="horizontal" size="lg" className="h-9 sm:h-12 w-auto" />
                             <p className="text-text-muted text-xs mt-2 sm:mt-3 sm:mb-4" lang="ja">{BRAND.kana}</p>
                             <p className="hidden sm:block text-text-secondary text-sm leading-relaxed max-w-60">
-                                Pod systems, box mods, disposables and RDAs from authorized manufacturers.
+                                Pod system, box mod, disposable dan RDA dari produsen resmi.
                             </p>
                         </div>
-                        <FooterList title="Quick links" items={[['/', 'Home'], ['/shop', 'Shop'], ['/about', 'About us'], ['/contact', 'Contact']]} />
+                        <FooterList title="Tautan" items={[['/', 'Beranda'], ['/shop', 'Toko'], ['/about', 'Tentang kami'], ['/contact', 'Kontak']]} />
                         <FooterList
-                            title="Categories"
+                            title="Kategori"
                             items={[
-                                ['/shop/devices/pod-system', 'Pod systems'],
-                                ['/shop/devices/box-mod', 'Box mods'],
-                                ['/shop/devices/disposable', 'Disposables'],
-                                ['/shop/accessories', 'Accessories'],
+                                ['/shop/devices/pod-system', 'Pod System'],
+                                ['/shop/devices/box-mod', 'Box Mod'],
+                                ['/shop/devices/disposable', 'Disposable'],
+                                ['/shop/accessories', 'Aksesoris'],
                             ]}
                         />
                         <div className="col-span-2 sm:col-span-1">
-                            <h4 className="text-text-primary font-medium text-sm mb-3 sm:mb-4">Contact</h4>
+                            <h4 className="text-text-primary font-medium text-sm mb-3 sm:mb-4">Kontak</h4>
                             <ul className="space-y-2 sm:space-y-3 text-text-secondary text-sm">
-                                <li>hello@vaporix.com</li>
-                                <li className="tabular-nums">+1 (555) 123-4567</li>
-                                <li>Neo Tokyo District, Block 7</li>
+                                <li>{STORE.email}</li>
+                                {STORE.whatsapp && <li className="tabular-nums">+{STORE.whatsapp}</li>}
+                                <li>{STORE.address}</li>
                             </ul>
                         </div>
                     </div>
                     <div className="border-t border-border mt-5 pt-4 sm:mt-12 sm:pt-8">
-                        <p className="text-text-muted text-xs sm:text-sm">© 2026 {BRAND.name}. All rights reserved.</p>
+                        <p className="text-text-muted text-xs sm:text-sm">© 2026 {BRAND.name}. Hak cipta dilindungi.</p>
                     </div>
                 </div>
             </footer>

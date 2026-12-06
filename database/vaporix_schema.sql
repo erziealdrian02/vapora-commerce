@@ -809,10 +809,10 @@ INSERT INTO `brands` (`name`, `slug`, `origin`, `created_at`, `updated_at`) VALU
 
 -- Categories
 INSERT INTO `categories` (`id`, `name`, `slug`, `parent_id`, `sort_order`, `icon`, `legacy_slugs`, `created_at`, `updated_at`) VALUES
-(6, 'Accessories', 'accessories', NULL, 4, 'accessory', NULL, NOW(), NOW()),
-(10, 'Devices', 'devices', NULL, 1, 'device', NULL, NOW(), NOW()),
-(11, 'Atomizers', 'atomizers', NULL, 2, 'atomizer', NULL, NOW(), NOW()),
-(12, 'Liquids', 'liquids', NULL, 3, 'liquid', NULL, NOW(), NOW()),
+(6, 'Aksesoris', 'accessories', NULL, 4, 'accessory', NULL, NOW(), NOW()),
+(10, 'Perangkat', 'devices', NULL, 1, 'device', NULL, NOW(), NOW()),
+(11, 'Atomizer', 'atomizers', NULL, 2, 'atomizer', NULL, NOW(), NOW()),
+(12, 'Liquid', 'liquids', NULL, 3, 'liquid', NULL, NOW(), NOW()),
 (1, 'Box Mod', 'box-mod', 10, 2, 'mod', NULL, NOW(), NOW()),
 (2, 'Pod System', 'pod-system', 10, 1, 'pod', '["aio-system"]', NOW(), NOW()),
 (3, 'Disposable', 'disposable', 10, 4, 'disposable', NULL, NOW(), NOW()),
@@ -824,9 +824,9 @@ INSERT INTO `categories` (`id`, `name`, `slug`, `parent_id`, `sort_order`, `icon
 (15, 'Sub-Ohm Tank', 'sub-ohm-tank', 11, 3, 'tank', NULL, NOW(), NOW()),
 (16, 'Coil', 'coil', 6, 1, 'coil', NULL, NOW(), NOW()),
 (17, 'Cartridge/Pod', 'cartridge-pod', 6, 2, 'pod', NULL, NOW(), NOW()),
-(18, 'Battery', 'battery', 6, 3, 'battery', NULL, NOW(), NOW()),
+(18, 'Baterai', 'battery', 6, 3, 'battery', NULL, NOW(), NOW()),
 (19, 'Charger', 'charger', 6, 4, 'charger', NULL, NOW(), NOW()),
-(20, 'Cotton & Wire', 'cotton-wire', 6, 5, 'coil', NULL, NOW(), NOW());
+(20, 'Kapas & Kawat', 'cotton-wire', 6, 5, 'coil', NULL, NOW(), NOW());
 
 -- Products (harga dalam Rupiah)
 INSERT INTO `products` (`sku`, `name`, `slug`, `category_id`, `brand_id`, `description`, `price`, `original_price`, `stock`, `badge`, `rating`, `total_reviews`, `image`, `status`, `created_at`, `updated_at`) VALUES

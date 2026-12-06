@@ -20,7 +20,7 @@ function load() {
     return { ...structuredClone(seed), _v: VERSION };
 }
 
-const VERSION = 5;
+const VERSION = 6;
 const USD_TO_IDR = 16000; // only for converting rows saved before v3
 
 // Bring data saved by an older build up to date without touching what the user changed.
@@ -75,6 +75,8 @@ function migrate(s) {
     if (v < 4) s = { ...s, ledger_entries: backfillOrderEntries(s.orders, s.accounts) };
     // v5: two-level categories + filterable product attributes
     if (v < 5) s = migrateCategoryTree(s);
+    // v6: Indonesian names for the groups (and two plain-English subs); a name the user already changed stays
+    if (v < 6) s = { ...s, categories: s.categories.map((c) => ({ ...c, name: CATEGORY_RENAMES[c.slug]?.[0] === c.name ? CATEGORY_RENAMES[c.slug][1] : c.name })) };
     return { ...s, _v: VERSION };
 }
 
@@ -84,6 +86,16 @@ function migrate(s) {
  * (Sub-Ohm Kit becomes Starter Kit); other legacy rows merge into it (AIO System -> Pod System).
  * Categories the user made themselves stay, as groups. Attribute tables come from the seed.
  */
+// slug -> [old name, new name]; same list as migration 2026_12_06_000003
+const CATEGORY_RENAMES = {
+    'devices': ['Devices', 'Perangkat'],
+    'atomizers': ['Atomizers', 'Atomizer'],
+    'liquids': ['Liquids', 'Liquid'],
+    'accessories': ['Accessories', 'Aksesoris'],
+    'battery': ['Battery', 'Baterai'],
+    'cotton-wire': ['Cotton & Wire', 'Kapas & Kawat'],
+};
+
 function migrateCategoryTree(s) {
     let cats = s.categories.map((c) => ({ parent_id: null, sort_order: 0, icon: null, description: null, legacy_slugs: [], ...c }));
     let products = s.products;

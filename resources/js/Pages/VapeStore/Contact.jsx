@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import VapeStoreLayout from '@/Layouts/VapeStoreLayout';
+import { STORE } from '@/config/brand';
 
 export default function Contact() {
     const handleSubmit = (e) => {
@@ -80,8 +81,7 @@ export default function Contact() {
                                     </svg>
                                 </div>
                                 <h3 className="text-text-primary font-semibold mb-1">Email</h3>
-                                <p className="text-text-secondary text-sm">hello@vaporix.com</p>
-                                <p className="text-text-secondary text-sm">support@vaporix.com</p>
+                                <p className="text-text-secondary text-sm">{STORE.email}</p>
                             </div>
                             <div className="bg-surface border border-border rounded-2xl p-7">
                                 <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
@@ -90,8 +90,8 @@ export default function Contact() {
                                     </svg>
                                 </div>
                                 <h3 className="text-text-primary font-semibold mb-1">Phone</h3>
-                                <p className="text-text-secondary text-sm">+1 (555) 123-4567</p>
-                                <p className="text-text-secondary text-sm">Mon–Fri, 9AM–6PM EST</p>
+                                <p className="text-text-secondary text-sm tabular-nums">{STORE.whatsapp ? `+${STORE.whatsapp}` : '-'}</p>
+                                <p className="text-text-secondary text-sm">{STORE.hours}</p>
                             </div>
                             <div className="bg-surface border border-border rounded-2xl p-7">
                                 <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
@@ -101,8 +101,8 @@ export default function Contact() {
                                     </svg>
                                 </div>
                                 <h3 className="text-text-primary font-semibold mb-1">Address</h3>
-                                <p className="text-text-secondary text-sm">Neo Tokyo District, Block 7</p>
-                                <p className="text-text-secondary text-sm">Sector 42, Japan</p>
+                                <p className="text-text-secondary text-sm">{STORE.name}</p>
+                                <p className="text-text-secondary text-sm">{STORE.address}</p>
                             </div>
                         </div>
                     </div>
